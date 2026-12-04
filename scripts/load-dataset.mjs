@@ -239,6 +239,9 @@ function checkVocab(file, r, seenTerms) {
     if (tooLong(w.phonetic, LIMITS.phonetic)) r.error(at, 'phiên âm quá dài');
     const senses = w.senses ?? [];
     if (senses.length === 0 || senses.length > LIMITS.senses) r.error(at, `cần 1–${LIMITS.senses} nghĩa`);
+    // Word.replaceSenses: hai nghĩa của cùng một từ không được trùng câu chữ (không phân biệt loại từ, hoa thường)
+    const definitions = senses.map((s) => (s.definition ?? '').trim().toLowerCase());
+    if (new Set(definitions).size !== definitions.length) r.error(at, 'hai nghĩa trùng nhau (kể cả khác loại từ)');
     senses.forEach((s, si) => {
       const as = `${at} › nghĩa ${si + 1}`;
       stats.senses++;
