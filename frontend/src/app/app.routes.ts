@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PRELOAD } from './core/routing/learner-preloading';
 
 import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guards';
 import { quizLeaveGuard } from './features/quiz/quiz-leave.guard';
@@ -39,6 +40,7 @@ export const routes: Routes = [
   // ---------- Chế độ tập trung: toàn màn hình, chỉ có nút Thoát ----------
   {
     path: 'review',
+    data: PRELOAD,
     title: 'Ôn thẻ | Cassin',
     canActivate: [authGuard],
     loadComponent: () => import('./features/review/review-page').then((m) => m.ReviewPage),
@@ -52,6 +54,7 @@ export const routes: Routes = [
   {
     // [THÊM] ?mode=fill-blank|sentence-build&deckId=&count=
     path: 'practice/session',
+    data: PRELOAD,
     title: 'Luyện tập | Cassin',
     canActivate: [authGuard],
     loadComponent: () => import('./features/practice/practice-session-page').then((m) => m.PracticeSessionPage),
@@ -68,6 +71,7 @@ export const routes: Routes = [
   {
     // [THÊM] Làm bài đọc: mở trang = bắt đầu (hoặc làm tiếp) một lượt. Nháp câu trả lời lưu trong trình duyệt nên không cần guard.
     path: 'reading/:passageId',
+    data: PRELOAD,
     title: 'Làm bài đọc | Cassin',
     canActivate: [authGuard],
     loadComponent: () => import('./features/reading/reading-attempt-page').then((m) => m.ReadingAttemptPage),
@@ -81,21 +85,25 @@ export const routes: Routes = [
     children: [
       {
         path: 'today',
+    data: PRELOAD,
         title: 'Hôm nay | Cassin',
         loadComponent: () => import('./features/today/today-page').then((m) => m.TodayPage),
       },
       {
         path: 'decks',
+    data: PRELOAD,
         title: 'Bộ từ | Cassin',
         loadComponent: () => import('./features/decks/decks-page').then((m) => m.DecksPage),
       },
       {
         path: 'decks/:deckId',
+    data: PRELOAD,
         title: 'Bộ từ | Cassin',
         loadComponent: () => import('./features/decks/deck-detail-page').then((m) => m.DeckDetailPage),
       },
       {
         path: 'library',
+    data: PRELOAD,
         title: 'Thư viện từ | Cassin',
         loadComponent: () => import('./features/library/library-page').then((m) => m.LibraryPage),
       },
@@ -107,6 +115,7 @@ export const routes: Routes = [
       // [THÊM]
       {
         path: 'practice',
+    data: PRELOAD,
         title: 'Luyện tập | Cassin',
         loadComponent: () => import('./features/practice/practice-page').then((m) => m.PracticePage),
       },
@@ -117,17 +126,20 @@ export const routes: Routes = [
       },
       {
         path: 'grammar',
+    data: PRELOAD,
         title: 'Ngữ pháp | Cassin',
         loadComponent: () => import('./features/grammar/grammar-page').then((m) => m.GrammarPage),
       },
       {
         path: 'grammar/:topicId',
+    data: PRELOAD,
         title: 'Chủ đề ngữ pháp | Cassin',
         loadComponent: () => import('./features/grammar/topic-page').then((m) => m.TopicPage),
       },
       // [THÊM] Đọc hiểu
       {
         path: 'reading',
+    data: PRELOAD,
         title: 'Đọc hiểu | Cassin',
         loadComponent: () => import('./features/reading/reading-page').then((m) => m.ReadingPage),
       },
