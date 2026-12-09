@@ -18,14 +18,18 @@ import { PassageText } from './passage-text/passage-text';
  * [THÊM] Kết quả bài đọc. Mỗi câu: đáp án của bạn, đáp án đúng, lời giải thích, gợi ý đồng nghĩa.
  * Bấm "Xem trong bài" → câu bằng chứng được tô xanh trong bài đọc để thấy VÌ SAO đáp án đúng.
  */
+import { WordLookup } from './word-lookup/word-lookup';
 @Component({
   selector: 'app-reading-result-page',
-  imports: [RouterLink, EmptyState, ErrorState, Icon, PassageText, ScoreStamp, Skeleton],
+  imports: [RouterLink, EmptyState, ErrorState, Icon, PassageText, ScoreStamp, Skeleton, WordLookup],
   templateUrl: './reading-result-page.html',
   styleUrl: './reading-result-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReadingResultPage {
+  /** [THÊM] Từ đang tra nghĩa (bấm đúp trong bài); null = khung tra nghĩa đóng. */
+  protected readonly lookupWord = signal<string | null>(null);
+
   readonly attemptId = input.required({ transform: numberAttribute });
 
   private readonly api = inject(PassageApi);

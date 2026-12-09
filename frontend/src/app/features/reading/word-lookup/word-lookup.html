@@ -1,0 +1,32 @@
+@if (query(); as q) {
+  <aside class="lookup card" role="dialog" aria-label="Tra nghĩa nhanh" aria-live="polite">
+    <button type="button" class="btn btn-ghost btn-icon close" aria-label="Đóng" (click)="closed.emit()">
+      <app-icon name="close" [size]="18" />
+    </button>
+    @if (result.isLoading()) {
+      <p class="m-0 text-sm text-ink-soft">Đang tra “{{ q }}”...</p>
+    } @else if (result.hasValue() && result.value(); as w) {
+      <div class="flex flex-wrap items-center gap-x-2 pr-8">
+        <span class="hand text-2xl leading-tight text-brand">{{ w.term }}</span>
+        <app-speak-button [text]="w.term" />
+        @if (w.phonetic) {
+          <span class="text-[13px] text-ink-soft">{{ w.phonetic }}</span>
+        }
+      </div>
+      <ul class="m-0 flex list-none flex-col gap-1 p-0 text-[15px]">
+        @for (s of w.senses; track s.id) {
+          <li><span class="pos">{{ pos[s.partOfSpeech].short }}</span> {{ s.definition }}</li>
+        }
+      </ul>
+      @if (!w.inMyDecks) {
+        <a class="text-sm font-semibold text-brand" routerLink="/library" [queryParams]="{ q: w.term }">Thêm vào bộ từ →</a>
+      }
+    } @else {
+      <div class="flex items-center gap-2 pr-8">
+        <span class="font-semibold">{{ q }}</span>
+        <app-speak-button [text]="q" />
+      </div>
+      <p class="m-0 text-sm text-ink-soft">Từ này chưa có trong Thư viện của Cassin.</p>
+    }
+  </aside>
+}

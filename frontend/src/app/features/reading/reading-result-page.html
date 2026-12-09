@@ -36,7 +36,9 @@
         } @else {
           <p class="focus-note">Bấm “Xem trong bài” ở một câu để thấy câu bằng chứng.</p>
         }
-        <app-passage-text class="mt-4" [content]="r.passage.content" [marks]="marks()" [scrollKey]="scrollKey()" />
+        <app-passage-text class="mt-4" [content]="r.passage.content" [marks]="marks()" [scrollKey]="scrollKey()" (lookup)="lookupWord.set($event)" />
+        <app-word-lookup [query]="lookupWord()" (closed)="lookupWord.set(null)" />
+        <p class="mt-2 text-[13px] text-ink-soft">Mẹo: bấm đúp vào một từ trong bài để tra nghĩa.</p>
       </section>
 
       <section aria-labelledby="answers-heading">
