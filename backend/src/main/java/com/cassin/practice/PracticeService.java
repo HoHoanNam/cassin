@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
 import java.util.function.Function;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -90,12 +91,16 @@ public class PracticeService {
       for (int i = 0; i < examples.size(); i++) {
         List<String> tokens = tokens(ExampleMarkup.plainOf(examples.get(i)));
         if (buildable(tokens)) {
+          // [SỬA] Chưa xáo ở đây: "Tất cả" có ~4.000 câu ứng viên mà chỉ giữ tối đa 200 → xáo sau khi chọn
           candidates.add(new SentenceBuildQuestion(sense.getId(), i, sense.getWord().getTerm(),
-              sense.getDefinition(), shuffled(tokens, random)));
+              sense.getDefinition(), tokens));
         }
       }
     }
-    return pickOnePerSense(candidates, count, q -> q.senseId());
+    return pickOnePerSense(candidates, count, q -> q.senseId()).stream()
+        .map(q -> new SentenceBuildQuestion(q.senseId(), q.exampleIndex(), q.term(), q.definition(),
+            shuffled(q.tokens(), random)))
+        .toList();
   }
 
   /**
@@ -106,13 +111,20 @@ public class PracticeService {
    */
   @Transactional(readOnly = true)
   public PracticeAvailability availability(PracticeSource source, Long userId) {
-    List<Sense> senses = wordService.practiceSenses(source, userId);
-    int fillBlank = (int) senses.stream()
-        .filter(s -> s.getExamples().stream().anyMatch(e -> ExampleMarkup.parse(e).isPresent()))
-        .count();
-    int sentenceBuild = (int) senses.stream()
-        .filter(s -> s.getExamples().stream().anyMatch(e -> buildable(tokens(ExampleMarkup.plainOf(e)))))
-        .count();
+    // [SỬA] Một vòng, mỗi câu ví dụ chỉ parse MỘT lần (plainOf bên trong lại gọi parse lần nữa)
+    int fillBlank = 0;
+    int sentenceBuild = 0;
+    for (Sense sense : wordService.practiceSenses(source, userId)) {
+      boolean canFill = false;
+      boolean canBuild = false;
+      for (String example : sense.getExamples()) {
+        Optional<ExampleMarkup> markup = ExampleMarkup.parse(example);
+        canFill |= markup.isPresent();
+        canBuild |= buildable(tokens(markup.map(ExampleMarkup::plain).orElse(example)));
+      }
+      fillBlank += canFill ? 1 : 0;
+      sentenceBuild += canBuild ? 1 : 0;
+    }
     return new PracticeAvailability(fillBlank, sentenceBuild, MAX_QUESTIONS);
   }
 
@@ -158,9 +170,12 @@ public class PracticeService {
   // ===================== helpers (static, package-private để test thẳng) =====================
 
   /** Tách câu thành mảnh theo khoảng trắng; dấu câu dính theo chữ ("lot."). */
+  /** [THÊM] Biên dịch regex MỘT lần: String.split("\\s+") biên dịch lại mỗi lần gọi (không có đường tắt). */
+  private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+
   static List<String> tokens(String sentence) {
     String trimmed = sentence == null ? "" : sentence.strip();
-    return trimmed.isEmpty() ? List.of() : List.of(trimmed.split("\\s+"));
+    return trimmed.isEmpty() ? List.of() : List.of(WHITESPACE.split(trimmed));
   }
 
   /**
