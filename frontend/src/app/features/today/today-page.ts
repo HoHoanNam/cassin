@@ -21,9 +21,10 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
  * rồi tới bộ từ, ngữ pháp và bài kiểm tra gần đây.
  * Mỗi khối tự tải và tự báo lỗi riêng: một khối lỗi không làm hỏng cả trang.
  */
+import { WordOfDay } from './word-of-day/word-of-day';
 @Component({
   selector: 'app-today-page',
-  imports: [RouterLink, BoxChart, EmptyState, ErrorState, Icon, LevelBadge, ScoreStamp, Skeleton],
+  imports: [RouterLink, BoxChart, EmptyState, ErrorState, Icon, LevelBadge, ScoreStamp, Skeleton, WordOfDay],
   templateUrl: './today-page.html',
   styleUrl: './today-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

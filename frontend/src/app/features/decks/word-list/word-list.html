@@ -2,8 +2,10 @@
   @for (word of words(); track word.id) {
     <li class="list-row items-start">
       <div class="word-col">
-        <span class="hand text-2xl leading-tight text-brand">{{ word.term }}</span>
-        <app-speak-button [text]="word.term" />
+        <span class="inline-flex items-center gap-1">
+          <span class="hand text-2xl leading-tight text-brand">{{ word.term }}</span>
+          <app-speak-button [text]="word.term" />
+        </span>
         @if (word.phonetic) {
           <span class="text-[13px] text-ink-soft">{{ word.phonetic }}</span>
         }
