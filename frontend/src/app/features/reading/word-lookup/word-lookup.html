@@ -19,7 +19,9 @@
         }
       </ul>
       @if (!w.inMyDecks) {
-        <a class="text-sm font-semibold text-brand" routerLink="/library" [queryParams]="{ q: w.term }">Thêm vào bộ từ →</a>
+        <a class="inline-flex items-center gap-1 text-sm font-semibold text-brand" routerLink="/library" [queryParams]="{ q: w.term }">
+          Thêm vào bộ từ <app-icon name="chevron-right" [size]="16" />
+        </a>
       }
     } @else {
       <div class="flex items-center gap-2 pr-8">
