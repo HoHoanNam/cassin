@@ -1,0 +1,6 @@
+@if (supported) {
+  <button type="button" class="speak" [class.playing]="playing()" [attr.aria-label]="'Nghe phát âm: ' + text()"
+    [attr.aria-pressed]="playing()" title="Nghe phát âm" (click)="play($event)">
+    <app-icon name="volume" [size]="size()" />
+  </button>
+}

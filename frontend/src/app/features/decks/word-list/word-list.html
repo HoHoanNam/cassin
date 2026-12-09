@@ -3,6 +3,7 @@
     <li class="list-row items-start">
       <div class="word-col">
         <span class="hand text-2xl leading-tight text-brand">{{ word.term }}</span>
+        <app-speak-button [text]="word.term" />
         @if (word.phonetic) {
           <span class="text-[13px] text-ink-soft">{{ word.phonetic }}</span>
         }

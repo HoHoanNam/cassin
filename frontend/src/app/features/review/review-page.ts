@@ -28,9 +28,11 @@ const MAX_DURATION_MS = 600_000;
  * Gửi lỗi thì báo và cho "Thử lại", người học không phải chờ mạng sau mỗi thẻ.
  * Phím tắt: Space/Enter lật thẻ, 1 = Quên, 2 = Nhớ.
  */
+import { Speech } from '../../core/speech/speech';
+import { SpeakButton } from '../../shared/ui/speak-button/speak-button';
 @Component({
   selector: 'app-review-page',
-  imports: [RouterLink, EmptyState, ErrorState, FlashCard, Icon],
+  imports: [RouterLink, EmptyState, ErrorState, FlashCard, Icon, SpeakButton],
   templateUrl: './review-page.html',
   styleUrl: './review-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +46,7 @@ export class ReviewPage {
   private readonly deckApi = inject(DeckApi);
   private readonly stats = inject(StudyStatsStore);
   private readonly toast = inject(ToastService);
+  private readonly speech = inject(Speech);
 
   protected readonly queue = rxResource({
     params: () => ({ deckId: this.deckId() }),
@@ -115,7 +118,9 @@ export class ReviewPage {
     if (!this.current()) {
       return;
     }
-    if ((event.key === ' ' || event.key === 'Enter') && !this.flipped()) {
+    if (event.key === 'p' || event.key === 'P') {
+      this.speech.speak(this.current()!.term); // [THÊM] phím P: nghe phát âm
+    } else if ((event.key === ' ' || event.key === 'Enter') && !this.flipped()) {
       event.preventDefault();
       this.flip();
     } else if (event.key === '1' && this.flipped()) {

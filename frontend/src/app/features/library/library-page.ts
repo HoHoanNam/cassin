@@ -23,9 +23,10 @@ const PAGE_SIZE = 20;
  *   Đọc : GET /api/library?q=&onlyNew=&page=
  *   Ghi : POST /api/decks/{deckId}/words/{wordId} (DeckApi.addWord, có sẵn từ V10)
  */
+import { SpeakButton } from '../../shared/ui/speak-button/speak-button';
 @Component({
   selector: 'app-library-page',
-  imports: [RouterLink, EmptyState, ErrorState, Icon, Modal, Pager, ReportDialog, Skeleton],
+  imports: [RouterLink, EmptyState, ErrorState, Icon, Modal, Pager, ReportDialog, Skeleton, SpeakButton],
   templateUrl: './library-page.html',
   styleUrl: './library-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

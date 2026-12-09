@@ -8,7 +8,8 @@ export type IconName =
   | 'flag' | 'target' | 'shuffle' | 'type'
   | 'monitor' | 'phone' // [THÊM] thiết bị đang đăng nhập
   | 'book' | 'bulb' // [THÊM] bài đọc hiểu, nút gợi ý
-  | 'trophy' | 'lock'; // [THÊM] huy hiệu
+  | 'trophy' | 'lock' // [THÊM] huy hiệu
+  | 'volume' | 'sun'; // [THÊM] phát âm, từ của ngày
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.
