@@ -2,6 +2,7 @@ package com.cassin.scan;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -99,24 +100,52 @@ public class TextScanService {
 
   // ===================== ② cụm nhiều chữ =====================
 
+  /** [THÊM] Cụm đã tách sẵn chữ, kèm thứ hạng (dài trước) để giữ đúng thứ tự ưu tiên cũ. */
+  private record Phrase(Word word, String lower, String[] parts, int rank) {
+  }
+
+  /**
+   * [SỬA] Tối ưu: trước đây mỗi token so với MỌI cụm (~250 cụm sau khi nạp dataset), mỗi lần so lại
+   * split() term và gọi Lemmatizer cho từng chữ → ~800 token × 250 cụm × vài chữ ≈ hàng trăm nghìn phép tính.
+   * Giờ:
+   *   1. tách chữ của mỗi cụm MỘT lần,
+   *   2. tính dạng gốc (Lemmatizer) của mỗi token MỘT lần,
+   *   3. đánh chỉ mục cụm theo chữ đầu → mỗi token chỉ thử vài cụm bắt đầu bằng đúng nó.
+   * Kết quả giữ nguyên: cụm dài thử trước, cùng độ dài thì theo thứ tự cũ (rank).
+   */
   private List<Occurrence> findPhrases(List<Token> tokens, boolean[] used, Long userId) {
     // Cụm dài thử trước: "run out of" phải thắng "run out" nếu cả hai cùng có
-    List<Word> phrases = preferOwn(wordRepository.findMultiWordTerms(userId)).stream()
+    List<Word> sorted = preferOwn(wordRepository.findMultiWordTerms(userId)).stream()
         .sorted(Comparator.comparingInt((Word w) -> w.getTerm().split(" ").length).reversed())
         .toList();
     List<Occurrence> found = new ArrayList<>();
-    if (phrases.isEmpty()) {
+    if (sorted.isEmpty()) {
       return found;
     }
+    Map<String, List<Phrase>> byFirstWord = new HashMap<>();
+    for (int r = 0; r < sorted.size(); r++) {
+      String lower = sorted.get(r).getTerm().toLowerCase(Locale.ROOT);
+      Phrase phrase = new Phrase(sorted.get(r), lower, lower.split(" "), r);
+      byFirstWord.computeIfAbsent(phrase.parts()[0], k -> new ArrayList<>()).add(phrase);
+    }
+    List<Set<String>> forms = tokens.stream().map(t -> Set.copyOf(Lemmatizer.candidates(t.lower()))).toList();
+
     for (int i = 0; i < tokens.size(); i++) {
-      for (Word phrase : phrases) {
-        String[] parts = phrase.getTerm().toLowerCase(Locale.ROOT).split(" ");
-        if (matchesAt(tokens, used, i, parts)) {
-          int last = i + parts.length - 1;
+      List<Phrase> options = new ArrayList<>();
+      for (String form : forms.get(i)) {
+        options.addAll(byFirstWord.getOrDefault(form, List.of()));
+      }
+      if (options.isEmpty()) {
+        continue;
+      }
+      options.sort(Comparator.comparingInt(Phrase::rank));
+      for (Phrase phrase : options) {
+        if (matchesAt(tokens, forms, used, i, phrase.parts())) {
+          int last = i + phrase.parts().length - 1;
           for (int k = i; k <= last; k++) {
             used[k] = true;
           }
-          found.add(new Occurrence(phrase.getTerm().toLowerCase(Locale.ROOT), i, last, phrase));
+          found.add(new Occurrence(phrase.lower(), i, last, phrase.word()));
           break;
         }
       }
@@ -125,19 +154,19 @@ public class TextScanService {
   }
 
   /** Các chữ của cụm khớp các token từ vị trí i, cùng một câu, token chưa thuộc cụm khác. "gave" khớp "give". */
-  private static boolean matchesAt(List<Token> tokens, boolean[] used, int i, String[] parts) {
+  private static boolean matchesAt(List<Token> tokens, List<Set<String>> forms, boolean[] used, int i, String[] parts) {
     if (i + parts.length > tokens.size()) {
       return false;
     }
     int sentence = tokens.get(i).sentenceIndex();
     for (int k = 0; k < parts.length; k++) {
-      Token t = tokens.get(i + k);
-      if (used[i + k] || t.sentenceIndex() != sentence || !Lemmatizer.candidates(t.lower()).contains(parts[k])) {
+      if (used[i + k] || tokens.get(i + k).sentenceIndex() != sentence || !forms.get(i + k).contains(parts[k])) {
         return false;
       }
     }
     return true;
   }
+
 
   // ===================== ③ từ đơn =====================
 
