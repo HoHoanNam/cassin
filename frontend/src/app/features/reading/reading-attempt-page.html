@@ -32,7 +32,9 @@
           <span class="text-[13px] text-ink-soft">{{ a.passage.wordCount }} từ · khoảng {{ a.passage.readingMinutes }} phút đọc</span>
         </div>
         <h1 id="passage-title" class="page-title mt-3">{{ a.passage.title }}</h1>
-        <app-passage-text class="mt-5" [content]="a.passage.content" [marks]="marks()" [scrollKey]="lastHintKey()" />
+        <app-passage-text class="mt-5" [content]="a.passage.content" [marks]="marks()" [scrollKey]="lastHintKey()" (lookup)="lookupWord.set($event)" />
+        <app-word-lookup [query]="lookupWord()" (closed)="lookupWord.set(null)" />
+        <p class="mt-2 text-[13px] text-ink-soft">Mẹo: bấm đúp vào một từ trong bài để tra nghĩa.</p>
         <button type="button" class="btn btn-primary mt-6 w-full lg:hidden" (click)="tab.set('questions')">
           Sang phần câu hỏi <app-icon name="chevron-right" [size]="18" />
         </button>

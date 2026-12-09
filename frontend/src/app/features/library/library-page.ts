@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
@@ -23,9 +23,10 @@ const PAGE_SIZE = 20;
  *   Đọc : GET /api/library?q=&onlyNew=&page=
  *   Ghi : POST /api/decks/{deckId}/words/{wordId} (DeckApi.addWord, có sẵn từ V10)
  */
+import { SpeakButton } from '../../shared/ui/speak-button/speak-button';
 @Component({
   selector: 'app-library-page',
-  imports: [RouterLink, EmptyState, ErrorState, Icon, Modal, Pager, ReportDialog, Skeleton],
+  imports: [RouterLink, EmptyState, ErrorState, Icon, Modal, Pager, ReportDialog, Skeleton, SpeakButton],
   templateUrl: './library-page.html',
   styleUrl: './library-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +37,9 @@ export class LibraryPage {
   private readonly toast = inject(ToastService);
 
   protected readonly pos = PART_OF_SPEECH;
-  protected readonly query = signal('');
+  /** [THÊM] ?q= trên URL (từ thẻ "Từ của ngày") → điền sẵn ô tìm kiếm. */
+  readonly q = input<string | undefined>(undefined);
+  protected readonly query = linkedSignal(() => this.q() ?? '');
   protected readonly onlyNew = signal(false);
   protected readonly page = signal(0);
 

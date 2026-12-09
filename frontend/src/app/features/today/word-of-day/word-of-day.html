@@ -1,0 +1,24 @@
+@if (word.hasValue() && word.value(); as w) {
+  <section class="card wod" aria-labelledby="wod-heading">
+    <p id="wod-heading" class="eyebrow"><app-icon name="sun" [size]="16" /> Từ của ngày</p>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="hand text-3xl leading-tight text-brand">{{ w.term }}</span>
+      <app-speak-button [text]="w.term" />
+      @if (w.phonetic) {
+        <span class="text-sm text-ink-soft">{{ w.phonetic }}</span>
+      }
+    </div>
+    <ul class="m-0 flex list-none flex-col gap-1 p-0">
+      @for (s of w.senses; track s.id) {
+        <li><span class="pos">{{ pos[s.partOfSpeech].short }}</span> {{ s.definition }}</li>
+      }
+    </ul>
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      @if (w.inMyDecks) {
+        <span class="text-ink-soft"><app-icon name="check" [size]="16" /> Đã có trong bộ của bạn</span>
+      } @else {
+        <a class="btn btn-secondary btn-sm" routerLink="/library" [queryParams]="{ q: w.term }">Thêm vào bộ từ</a>
+      }
+    </div>
+  </section>
+}

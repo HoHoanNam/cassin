@@ -26,14 +26,18 @@ import { DraftAnswer, ReadingQuestion } from './reading-question/reading-questio
  * Điện thoại: hai tab "Bài đọc" / "Câu hỏi".
  * Câu trả lời lưu nháp trong trình duyệt theo từng lượt: tải lại trang không mất bài đang làm.
  */
+import { WordLookup } from './word-lookup/word-lookup';
 @Component({
   selector: 'app-reading-attempt-page',
-  imports: [RouterLink, ConfirmDialog, EmptyState, ErrorState, Icon, LevelBadge, PassageText, ReadingQuestion],
+  imports: [RouterLink, ConfirmDialog, EmptyState, ErrorState, Icon, LevelBadge, PassageText, ReadingQuestion, WordLookup],
   templateUrl: './reading-attempt-page.html',
   styleUrl: './reading-attempt-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReadingAttemptPage {
+  /** [THÊM] Từ đang tra nghĩa (bấm đúp trong bài); null = khung tra nghĩa đóng. */
+  protected readonly lookupWord = signal<string | null>(null);
+
   readonly passageId = input.required({ transform: numberAttribute });
 
   private readonly api = inject(PassageApi);

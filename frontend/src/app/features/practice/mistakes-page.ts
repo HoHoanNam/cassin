@@ -15,9 +15,10 @@ import { Skeleton } from '../../shared/ui/skeleton/skeleton';
  * "Đang sai" = lần trả lời gần nhất vẫn sai. Làm đúng lại một lần là nghĩa đó rời khỏi sổ.
  * Tính cả lật thẻ (Quên), Điền từ và Xếp câu.
  */
+import { Icon } from '../../shared/ui/icon/icon';
 @Component({
   selector: 'app-mistakes-page',
-  imports: [RouterLink, EmptyState, ErrorState, Skeleton],
+  imports: [RouterLink, EmptyState, ErrorState, Icon, Skeleton],
   templateUrl: './mistakes-page.html',
   styleUrl: './mistakes-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

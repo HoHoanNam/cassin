@@ -14,9 +14,10 @@ import { Icon } from '../../../shared/ui/icon/icon';
  *   markSystem : gắn nhãn "Có sẵn" cho từ hệ thống (tắt đi khi cả bộ đều là từ hệ thống)
  *   reportable : [THÊM] hiện nút "Báo lỗi" cạnh từ HỆ THỐNG (phía học viên; admin tự sửa được nên không cần)
  */
+import { SpeakButton } from '../../../shared/ui/speak-button/speak-button';
 @Component({
   selector: 'app-word-list',
-  imports: [Icon],
+  imports: [Icon, SpeakButton],
   templateUrl: './word-list.html',
   styleUrl: './word-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

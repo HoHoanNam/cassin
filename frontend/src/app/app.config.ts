@@ -3,6 +3,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import {
   provideRouter,
   withComponentInputBinding,
+  withPreloading,
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
@@ -12,6 +13,7 @@ import { authInterceptor, errorInterceptor } from './core/auth/http.interceptors
 import { provideApi } from './core/api/provide-api';
 import { APP_ENV } from './core/config/app-env';
 
+import { LearnerPreloading } from './core/routing/learner-preloading';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -23,6 +25,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
       // Hiệu ứng chuyển trang mượt (trình duyệt không hỗ trợ thì bỏ qua, không lỗi).
       withViewTransitions(),
+      // [THÊM] Tải trước code các trang học viên hay dùng khi trình duyệt rảnh (xem LearnerPreloading).
+      withPreloading(LearnerPreloading),
     ),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     // Mock hay API thật: chọn bằng lệnh chạy (npm start / npm run start:mock), xem src/environments/

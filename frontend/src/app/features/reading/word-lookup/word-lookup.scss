@@ -1,0 +1,27 @@
+.lookup {
+  position: fixed;
+  /* Góc TRÁI: góc phải dưới là chỗ của thông báo (toast), đặt chung sẽ bị che */
+  left: max(16px, env(safe-area-inset-left, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px 18px;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.16);
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.pos {
+  display: inline-block;
+  min-width: 2.6em;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
