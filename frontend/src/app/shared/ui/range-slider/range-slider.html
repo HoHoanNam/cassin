@@ -1,0 +1,16 @@
+<!-- Cả vùng (cao hơn thanh) nhận chuột/chạm để dễ bấm trên điện thoại; bấm chỗ nào nhảy tới chỗ đó rồi kéo tiếp. -->
+<div class="hit" (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()">
+  <div #track class="track">
+    <div class="fill" [style.width.%]="percent()"></div>
+    <div class="thumb" [style.left.%]="percent()" role="slider" [attr.tabindex]="disabled() ? -1 : 0"
+      [attr.aria-label]="label()" [attr.aria-valuemin]="min()" [attr.aria-valuemax]="max()"
+      [attr.aria-valuenow]="current()" [attr.aria-disabled]="disabled()" (keydown)="onKeyDown($event)">
+      <span class="bubble" aria-hidden="true">{{ current() }}</span>
+    </div>
+  </div>
+</div>
+<div class="scale" aria-hidden="true">
+  <span>{{ min() }}</span>
+  <span>{{ max() }}</span>
+</div>

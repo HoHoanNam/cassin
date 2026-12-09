@@ -110,8 +110,7 @@
 
 .count-range {
   flex: 1;
-  min-width: 0;
-  accent-color: var(--brand);
+  margin-top: 18px; /* [SỬA] bù dòng số 1 / tối đa bên dưới thanh để thanh thẳng hàng với ô số */
 }
 
 .count-input {

@@ -62,9 +62,9 @@
           </span>
         </div>
         <div class="count-row">
-          <input type="range" class="count-range" min="1" [max]="max() || 1" step="1"
-            [value]="count() ?? 1" [disabled]="max() === 0" aria-label="Kéo để chọn số câu"
-            (input)="onCountInput($event)" />
+          <!-- [SỬA] Thanh trượt tự vẽ theo màu của app, thay cho input range mặc định của trình duyệt -->
+          <app-range-slider class="count-range" [min]="1" [max]="max() || 1" [value]="count()"
+            [disabled]="max() === 0" label="Kéo để chọn số câu" (valueChange)="count.set($event)" />
           <input id="practice-count" type="number" class="input count-input" min="1" [max]="cap()" step="1" inputmode="numeric"
             [value]="count() ?? ''" [attr.aria-invalid]="problem() !== null" aria-describedby="count-problem"
             (input)="onCountInput($event)" />
