@@ -54,9 +54,11 @@ public interface SenseRepository extends JpaRepository<Sense, Long> {
    * [SỬA] Nghĩa CÓ câu ví dụ trong MỘT HOẶC NHIỀU bộ (nguồn câu hỏi luyện tập).
    * size(s.examples): hàm của HQL, đếm số phần tử collection (Hibernate dịch thành subquery count).
    * Dùng exists (không join thẳng Deck) nên một từ nằm trong 2 bộ được chọn vẫn chỉ ra 1 lần.
+   * [SỬA] left join fetch s.examples: luyện tập đọc câu ví dụ của MỌI nghĩa trả về; tải luôn trong câu này
+   * thay vì tải lazy theo lô 50 ("Tất cả" ~1.900 nghĩa → ~38 câu SQL còn 1). Hibernate tự gộp dòng trùng.
    */
   @Query("""
-      select s from Sense s join fetch s.word w
+      select s from Sense s join fetch s.word w left join fetch s.examples
       where size(s.examples) > 0
         and exists (select 1 from Deck d join d.words dw where d.id in :deckIds and dw = w)
       """)
@@ -64,7 +66,7 @@ public interface SenseRepository extends JpaRepository<Sense, Long> {
 
   /** [THÊM] Nghĩa CÓ câu ví dụ trong mọi bộ hệ thống (phần "bộ" của lựa chọn "Tất cả"). */
   @Query("""
-      select s from Sense s join fetch s.word w
+      select s from Sense s join fetch s.word w left join fetch s.examples
       where size(s.examples) > 0
         and exists (select 1 from Deck d join d.words dw
                     where d.deckType = com.cassin.vocab.DeckType.SYSTEM_DECK and dw = w)
@@ -73,7 +75,7 @@ public interface SenseRepository extends JpaRepository<Sense, Long> {
 
   /** Nghĩa CÓ câu ví dụ trong sổ từ của user (cùng 3 nguồn). */
   @Query("""
-      select s from Sense s join fetch s.word w
+      select s from Sense s join fetch s.word w left join fetch s.examples
       where size(s.examples) > 0
         and (w.owner.id = :userId
              or (w.owner is null and exists (
