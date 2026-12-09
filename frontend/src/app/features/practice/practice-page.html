@@ -78,8 +78,13 @@
         }
       </div>
 
+      <!-- [SỬA] Nút giữ nguyên kích thước khi kéo thanh trượt / gõ số: một dòng ẩn "Bắt đầu luyện <tối đa> câu" nằm chồng
+           lên dòng thật (cùng một ô grid), nên nút luôn rộng bằng chữ dài nhất; chữ số đều nhau (tabular-nums). -->
       <button type="button" class="btn btn-primary btn-lg self-start" [disabled]="!canStart()" (click)="start()">
-        Bắt đầu luyện{{ canStart() ? ' ' + count() + ' câu' : '' }}
+        <span class="start-label">
+          <span class="start-ghost" aria-hidden="true">Bắt đầu luyện {{ cap() }} câu</span>
+          <span>Bắt đầu luyện{{ canStart() ? ' ' + count() + ' câu' : '' }}</span>
+        </span>
       </button>
     </section>
 

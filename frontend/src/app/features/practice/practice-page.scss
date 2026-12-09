@@ -113,6 +113,22 @@
   margin-top: 18px; /* [SỬA] bù dòng số 1 / tối đa bên dưới thanh để thanh thẳng hàng với ô số */
 }
 
+/* [THÊM] Nút Bắt đầu: dòng ẩn và dòng thật chung một ô grid → nút rộng bằng dòng dài hơn, không co giãn khi số đổi */
+.start-label {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-label > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.start-ghost {
+  visibility: hidden;
+}
+
 .count-input {
   width: 88px;
   text-align: center;
