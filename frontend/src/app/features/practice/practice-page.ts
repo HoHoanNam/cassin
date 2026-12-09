@@ -15,6 +15,7 @@ import {
 import { countProblem, maxCount, scopeToQuery, toggleDeck, toggleNotebook } from '../../core/util/practice-scope';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { Icon, IconName } from '../../shared/ui/icon/icon';
+import { RangeSlider } from '../../shared/ui/range-slider/range-slider'; // [THÊM]
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
 /** Chế độ trên URL /practice/session?mode= (chữ thường, gạch nối cho dễ đọc) */
@@ -41,7 +42,7 @@ const WEEKDAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
  */
 @Component({
   selector: 'app-practice-page',
-  imports: [RouterLink, ErrorState, Icon, Skeleton],
+  imports: [RouterLink, ErrorState, Icon, Skeleton, RangeSlider],
   templateUrl: './practice-page.html',
   styleUrl: './practice-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
