@@ -122,6 +122,12 @@ public class User {
     this.updatedAt = Instant.now(); // gán tay, cùng lý do với Deck.update
   }
 
+  /** [THÊM] null = xóa ảnh đại diện (giao diện quay về chữ cái đầu của tên). */
+  public void changeAvatar(String avatarUrl) {
+    this.avatarUrl = (avatarUrl == null || avatarUrl.isBlank()) ? null : avatarUrl.strip();
+    this.updatedAt = Instant.now();
+  }
+
   public void changePassword(String newPasswordHash) {
     this.passwordHash = requireText(newPasswordHash, "Mật khẩu");
     this.updatedAt = Instant.now();

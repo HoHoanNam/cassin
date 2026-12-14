@@ -109,6 +109,13 @@
             <version>1.14.1</version>
         </dependency>
 
+        <!-- [THÊM] Lưu ảnh đại diện trên Cloudinary (xem CloudinaryAvatarStorage) -->
+        <dependency>
+            <groupId>com.cloudinary</groupId>
+            <artifactId>cloudinary-http5</artifactId>
+            <version>2.6.0</version>
+        </dependency>
+
         <!-- ===== Integration test (đặt cạnh spring-boot-starter-test) ===== -->
         <!-- Boot 4 tách MockMvc ra module riêng: thiếu cái này thì không có @AutoConfigureMockMvc -->
         <dependency>

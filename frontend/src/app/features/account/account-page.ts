@@ -12,8 +12,9 @@ import { AccountApi } from '../../core/api/account.api';
 import { AuthApi } from '../../core/api/auth.api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { ApiError, errorMessage } from '../../core/models/common.models';
-import { PROFILE_LIMITS } from '../../core/models/user.models';
+import { AVATAR_MAX_BYTES, AVATAR_TYPES, PROFILE_LIMITS, User } from '../../core/models/user.models';
 import { ToastService } from '../../core/ui/toast.service';
+import { avatarSrc } from '../../core/util/avatar';
 import { blankToNull, initial } from '../../core/util/text';
 import { ErrorState } from '../../shared/ui/error-state/error-state';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
@@ -27,7 +28,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * Trang tài khoản: sửa hồ sơ (tên hiển thị, giới thiệu), đổi mật khẩu, [THÊM] thiết bị đang đăng nhập.
+ * Trang tài khoản: [THÊM] ảnh đại diện, sửa hồ sơ (tên hiển thị, giới thiệu), đổi mật khẩu, [THÊM] thiết bị đang đăng nhập.
  * Hai form độc lập, mỗi form tự có nút lưu, trạng thái đang lưu và lỗi riêng.
  */
 @Component({
@@ -49,6 +50,11 @@ export class AccountPage {
   /** Lấy bản mới nhất từ GET /api/me (phiên đăng nhập có thể giữ thông tin cũ, ví dụ chưa có bio). */
   protected readonly me = rxResource({ stream: () => this.authApi.me() });
   protected readonly avatar = computed(() => initial(this.me.value()?.displayName));
+
+  // ---------- [THÊM] Ảnh đại diện ----------
+  protected readonly avatarTypes = AVATAR_TYPES.join(',');
+  protected readonly avatarImage = computed(() => avatarSrc(this.me.value()?.avatarUrl, 64));
+  protected readonly savingAvatar = signal(false);
 
   // ---------- Hồ sơ ----------
   protected readonly profileForm = this.fb.group({
@@ -88,6 +94,49 @@ export class AccountPage {
         this.profileForm.reset({ displayName: user.displayName, bio: user.bio ?? '' });
       }
     });
+  }
+
+  /** [THÊM] Chọn ảnh xong là tải lên luôn. Kiểm tra cỡ/loại trước để khỏi gửi file 5MB lên rồi mới bị từ chối. */
+  protected onAvatarPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // chọn lại đúng ảnh cũ vẫn kích hoạt change
+    if (!file) {
+      return;
+    }
+    if (!(AVATAR_TYPES as readonly string[]).includes(file.type)) {
+      this.toast.error('Chỉ nhận ảnh JPG, PNG hoặc WebP');
+      return;
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      this.toast.error('Ảnh tối đa 1MB');
+      return;
+    }
+    this.savingAvatar.set(true);
+    this.accountApi.uploadAvatar(file).subscribe({
+      next: (user) => this.avatarSaved(user, 'Đã đổi ảnh đại diện'),
+      error: (error: unknown) => this.avatarFailed(error),
+    });
+  }
+
+  protected removeAvatar(): void {
+    this.savingAvatar.set(true);
+    this.accountApi.deleteAvatar().subscribe({
+      next: (user) => this.avatarSaved(user, 'Đã xóa ảnh đại diện'),
+      error: (error: unknown) => this.avatarFailed(error),
+    });
+  }
+
+  private avatarSaved(user: User, message: string): void {
+    this.savingAvatar.set(false);
+    this.store.updateUser(user); // ảnh mới hiện ngay ở sidebar / menu tài khoản
+    this.me.set(user);
+    this.toast.success(message);
+  }
+
+  private avatarFailed(error: unknown): void {
+    this.savingAvatar.set(false);
+    this.toast.error(errorMessage(error));
   }
 
   protected saveProfile(): void {

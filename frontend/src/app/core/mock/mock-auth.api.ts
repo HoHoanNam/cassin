@@ -104,5 +104,12 @@ export function normalizeEmail(email: string): string {
 }
 
 export function toUser(user: DbUser): User {
-  return { id: user.id, email: user.email, displayName: user.displayName, role: user.role, bio: user.bio };
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.displayName,
+    role: user.role,
+    bio: user.bio,
+    avatarUrl: user.avatarUrl ?? null,
+  };
 }

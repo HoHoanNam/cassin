@@ -24,6 +24,8 @@ export interface DbUser {
   displayName: string;
   role: Role;
   bio: string | null;
+  /** [THÊM] Mock lưu ảnh dạng data URL. Optional: dữ liệu mock cũ trong localStorage chưa có field này. */
+  avatarUrl?: string | null;
 }
 
 export interface DbDeck {

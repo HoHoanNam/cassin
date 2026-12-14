@@ -6,6 +6,7 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { APP_ENV } from '../../core/config/app-env';
 import { MockDb } from '../../core/mock/mock-db';
 import { ToastService } from '../../core/ui/toast.service';
+import { avatarSrc } from '../../core/util/avatar';
 import { initial } from '../../core/util/text';
 import { Icon } from '../../shared/ui/icon/icon';
 
@@ -35,6 +36,7 @@ export class UserMenu {
   protected readonly user = this.store.user;
   protected readonly isAdmin = this.store.isAdmin;
   protected readonly avatar = computed(() => initial(this.user()?.displayName));
+  protected readonly avatarImage = computed(() => avatarSrc(this.user()?.avatarUrl, 36)); // [THÊM]
   protected readonly open = signal(false);
   protected readonly isMock = APP_ENV.useMockApi;
 

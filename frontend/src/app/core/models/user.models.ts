@@ -9,6 +9,8 @@ export interface User {
   role: Role;
   /** Giới thiệu ngắn. Có thể null; bản cũ của backend chưa trả field này nên để optional. */
   bio?: string | null;
+  /** [THÊM] Link ảnh gốc trên Cloudinary, null = chưa có ảnh (hiện chữ cái đầu). Dùng qua avatarSrc(). */
+  avatarUrl?: string | null;
 }
 
 /** Khớp RegisterRequest */
@@ -52,3 +54,7 @@ export const PROFILE_LIMITS = {
   passwordMin: 8,
   passwordMax: 72,
 } as const;
+
+/** [THÊM] Ảnh đại diện: khớp spring.servlet.multipart (1MB) và AvatarImage (JPG, PNG, WebP) ở backend */
+export const AVATAR_MAX_BYTES = 1024 * 1024;
+export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

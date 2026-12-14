@@ -63,6 +63,12 @@ cassin:
     ttl: 14d
     # Cookie chỉ gửi qua HTTPS. Dev chạy http://localhost nên tắt; deploy đặt REFRESH_COOKIE_SECURE=true.
     cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+  # [THÊM] Ảnh đại diện lưu trên Cloudinary. CLOUDINARY_URL lấy ở Dashboard của Cloudinary, dạng
+  # cloudinary://<api_key>:<api_secret>@<cloud_name>. Để trống thì tắt upload avatar (API trả 503).
+  cloudinary:
+    url: ${CLOUDINARY_URL:}
+    # Thư mục chứa avatar trên Cloudinary. Mỗi người một ảnh: <folder>/user-<id>, upload mới ghi đè ảnh cũ.
+    avatar-folder: ${CLOUDINARY_AVATAR_FOLDER:cassin/avatars}
   admin:
     # Đặt qua biến môi trường. Để trống thì không tạo admin.
     email: ${ADMIN_EMAIL:}

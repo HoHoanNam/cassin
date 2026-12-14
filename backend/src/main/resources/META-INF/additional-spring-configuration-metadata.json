@@ -19,6 +19,17 @@
       "name": "cassin.admin.password",
       "type": "java.lang.String",
       "description": "Mật khẩu tài khoản admin khởi tạo lúc bootstrap"
+    },
+    {
+      "name": "cassin.cloudinary.url",
+      "type": "java.lang.String",
+      "description": "CLOUDINARY_URL dạng cloudinary://<api_key>:<api_secret>@<cloud_name>. Để trống thì tắt upload avatar"
+    },
+    {
+      "name": "cassin.cloudinary.avatar-folder",
+      "type": "java.lang.String",
+      "description": "Thư mục chứa ảnh đại diện trên Cloudinary",
+      "defaultValue": "cassin/avatars"
     }
   ]
 }

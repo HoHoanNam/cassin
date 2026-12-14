@@ -1,16 +1,23 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, from, switchMap } from 'rxjs';
 
 import { AccountApi } from '../api/account.api';
 import { ApiError } from '../models/common.models';
-import { ChangePasswordRequest, PROFILE_LIMITS, UpdateProfileRequest, User } from '../models/user.models';
+import {
+  AVATAR_MAX_BYTES,
+  AVATAR_TYPES,
+  ChangePasswordRequest,
+  PROFILE_LIMITS,
+  UpdateProfileRequest,
+  User,
+} from '../models/user.models';
 import { toUser } from './mock-auth.api';
 import { DbUser, MockDb } from './mock-db';
 import { MockDevices } from './mock-devices';
 import { MockSession } from './mock-session';
 import { businessError, isBlank, simulate, tooLong, validate } from './mock-utils';
 
-/** Giả lập PUT /api/me và PUT /api/me/password (UserService ở backend). */
+/** Giả lập PUT /api/me, PUT /api/me/password (UserService) và [THÊM] /api/me/avatar (AvatarService) ở backend. */
 @Injectable()
 export class MockAccountApi extends AccountApi {
   private readonly db = inject(MockDb);
@@ -61,6 +68,35 @@ export class MockAccountApi extends AccountApi {
     });
   }
 
+  /** [THÊM] Không có Cloudinary: lưu ảnh dạng data URL ngay trong "database" mock (localStorage). */
+  uploadAvatar(file: File): Observable<User> {
+    return from(readAsDataUrl(file)).pipe(
+      switchMap((dataUrl) =>
+        simulate(() => {
+          if (file.size > AVATAR_MAX_BYTES) {
+            throw new ApiError(413, 'FILE_TOO_LARGE', 'File tối đa 1MB');
+          }
+          if (!(AVATAR_TYPES as readonly string[]).includes(file.type)) {
+            throw businessError('INVALID_IMAGE', 'Chỉ nhận ảnh JPG, PNG hoặc WebP');
+          }
+          const user = this.currentUser();
+          user.avatarUrl = dataUrl;
+          this.db.save();
+          return toUser(user);
+        }),
+      ),
+    );
+  }
+
+  deleteAvatar(): Observable<User> {
+    return simulate(() => {
+      const user = this.currentUser();
+      user.avatarUrl = null;
+      this.db.save();
+      return toUser(user);
+    });
+  }
+
   private currentUser(): DbUser {
     const user = this.db.users.find((u) => u.id === this.session.userId());
     if (!user) {
@@ -68,4 +104,13 @@ export class MockAccountApi extends AccountApi {
     }
     return user;
   }
+}
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 }

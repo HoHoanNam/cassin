@@ -1,7 +1,11 @@
 <div class="relative">
   <button type="button" class="trigger" [class.trigger-full]="variant() === 'full'" aria-haspopup="menu"
     [attr.aria-expanded]="open()" aria-label="Mở menu tài khoản" (click)="toggle()">
-    <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
+    @if (avatarImage(); as src) {
+      <img class="avatar" [src]="src" alt="" width="36" height="36" />
+    } @else {
+      <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
+    }
     @if (variant() === 'full') {
       <span class="flex min-w-0 flex-1 flex-col text-left">
         <span class="text-sm font-semibold">{{ user()?.displayName }}</span>

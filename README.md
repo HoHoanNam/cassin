@@ -196,6 +196,8 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `DB_USERNAME` / `DB_PASSWORD` | `cassin` / `cassin` | Tài khoản database |
 | `JWT_SECRET` | khóa dev có sẵn | Khóa ký JWT, base64, tối thiểu 32 byte. **Bắt buộc đặt khi deploy** |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | trống | Đặt **cả hai** thì lúc khởi động tạo tài khoản quản trị (mật khẩu 8–72 byte) |
+| `CLOUDINARY_URL` | trống | `cloudinary://<api_key>:<api_secret>@<cloud_name>` (Dashboard của Cloudinary). Để trống thì tắt upload ảnh đại diện |
+| `CLOUDINARY_AVATAR_FOLDER` | `cassin/avatars` | Thư mục chứa ảnh đại diện trên Cloudinary |
 
 Ví dụ tạo admin trên Windows (PowerShell):
 
