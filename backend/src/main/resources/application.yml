@@ -29,6 +29,25 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # [THÊM] RabbitMQ: hàng đợi sự kiện huy hiệu (backend/docs/rabbitmq.md). Chạy bằng: docker compose up -d rabbitmq
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USERNAME:cassin}
+    password: ${RABBIT_PASSWORD:cassin}
+    listener:
+      simple:
+        # Mỗi consumer giữ tối đa 10 message chưa ack, phần còn lại nằm chờ trong queue.
+        prefetch: 10
+        # Lỗi thì KHÔNG đẩy lại queue (tránh lặp vô hạn), RabbitMQ chuyển sang badge.dlq.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          # Boot 4: max-retries = số lần THỬ LẠI → 1 lần đầu + 2 lần thử lại = 3 lần, cách 1s rồi 2s.
+          max-retries: 2
+          initial-interval: 1s
+          multiplier: 2
+
   servlet:
     multipart:
       max-file-size: 1MB # một file
@@ -63,6 +82,11 @@ cassin:
     ttl: 14d
     # Cookie chỉ gửi qua HTTPS. Dev chạy http://localhost nên tắt; deploy đặt REFRESH_COOKIE_SECURE=true.
     cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+  # [THÊM] true: sự kiện huy hiệu đi qua RabbitMQ (badge.queue). false: chạy trong app bằng @Async như trước,
+  # không cần RabbitMQ (máy chưa cài Docker, integration test). Đặt RABBIT_ENABLED=false để tắt.
+  messaging:
+    rabbit:
+      enabled: ${RABBIT_ENABLED:false}
   # [THÊM] Ảnh đại diện lưu trên Cloudinary. CLOUDINARY_URL lấy ở Dashboard của Cloudinary, dạng
   # cloudinary://<api_key>:<api_secret>@<cloud_name>. Để trống thì tắt upload avatar (API trả 503).
   cloudinary:
@@ -70,6 +94,7 @@ cassin:
     # Thư mục chứa avatar trên Cloudinary. Mỗi người một ảnh: <folder>/user-<id>, upload mới ghi đè ảnh cũ.
     avatar-folder: ${CLOUDINARY_AVATAR_FOLDER:cassin/avatars}
   admin:
-    # Đặt qua biến môi trường. Để trống thì không tạo admin.
-    email: ${ADMIN_EMAIL:}
-    password: ${ADMIN_PASSWORD:}
+    # Mặc định chỉ dùng khi dev: máy mới chạy lên là có sẵn admin để đăng nhập.
+    # Lúc deploy phải đặt ADMIN_EMAIL và ADMIN_PASSWORD, nếu không ai cũng biết mật khẩu admin.
+    email: ${ADMIN_EMAIL:admin@cassin.local}
+    password: ${ADMIN_PASSWORD:admin-dev-123}

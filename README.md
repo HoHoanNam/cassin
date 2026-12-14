@@ -96,7 +96,8 @@ Mặt trước là từ và phiên âm, mặt sau là nghĩa, câu ví dụ và 
 
 | Phần | Công nghệ |
 |---|---|
-| **Backend** | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security), JJWT 0.13, Apache Commons CSV, Lombok |
+| **Backend** | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security, AMQP), JJWT 0.13, Apache Commons CSV, Lombok |
+| **Message broker** | RabbitMQ 4 (Docker): hàng đợi sự kiện huy hiệu, retry + dead-letter ([chi tiết](backend/docs/rabbitmq.md)) |
 | **Database** | PostgreSQL, Flyway (13 migration), Hibernate `ddl-auto: validate` |
 | **Frontend** | Angular 22 (standalone component, signals, `rxResource`, OnPush), Tailwind CSS 4 + SCSS, TypeScript 6 |
 | **Test** | JUnit 5, Mockito, AssertJ (backend); Vitest (frontend) |
@@ -164,7 +165,7 @@ Dữ liệu mock lưu trong `localStorage` của trình duyệt. Muốn làm l�
 
 ### Chạy đầy đủ (backend + database)
 
-**Yêu cầu:** JDK 21, Maven 3.9+, PostgreSQL 16, Node.js 22.22.3+ hoặc 24.15+.
+**Yêu cầu:** JDK 21, Maven 3.9+, PostgreSQL 16, Docker (cho RabbitMQ), Node.js 22.22.3+ hoặc 24.15+.
 
 #### 1. Tạo database (một lần)
 
@@ -181,7 +182,15 @@ CREATE DATABASE cassin OWNER cassin;
 
 Bảng và dữ liệu mẫu (bộ từ hệ thống, thành ngữ, chủ đề ngữ pháp) do **Flyway tự tạo** khi backend khởi động lần đầu.
 
-#### 2. Chạy backend
+#### 2. Chạy RabbitMQ
+
+```bash
+docker compose up -d rabbitmq
+```
+
+Giao diện quản trị: http://localhost:15672 (`cassin` / `cassin`). Chưa có Docker thì đặt `RABBIT_ENABLED=false`: huy hiệu vẫn chạy, bằng `@Async` trong app như trước.
+
+#### 3. Chạy backend
 
 ```bash
 cd backend
@@ -195,19 +204,22 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `DB_URL` | `jdbc:postgresql://localhost:5432/cassin` | Chuỗi kết nối database |
 | `DB_USERNAME` / `DB_PASSWORD` | `cassin` / `cassin` | Tài khoản database |
 | `JWT_SECRET` | khóa dev có sẵn | Khóa ký JWT, base64, tối thiểu 32 byte. **Bắt buộc đặt khi deploy** |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | trống | Đặt **cả hai** thì lúc khởi động tạo tài khoản quản trị (mật khẩu 8–72 byte) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@cassin.local` / `admin-dev-123` | Lúc khởi động tạo tài khoản quản trị nếu email chưa có (mật khẩu 8–72 byte). **Bắt buộc đổi khi deploy** |
 | `CLOUDINARY_URL` | trống | `cloudinary://<api_key>:<api_secret>@<cloud_name>` (Dashboard của Cloudinary). Để trống thì tắt upload ảnh đại diện |
 | `CLOUDINARY_AVATAR_FOLDER` | `cassin/avatars` | Thư mục chứa ảnh đại diện trên Cloudinary |
+| `RABBIT_ENABLED` | `true` | `false`: xét huy hiệu bằng `@Async`, không cần RabbitMQ |
+| `RABBIT_HOST` / `RABBIT_PORT` | `localhost` / `5672` | Địa chỉ RabbitMQ |
+| `RABBIT_USERNAME` / `RABBIT_PASSWORD` | `cassin` / `cassin` | Tài khoản RabbitMQ (khớp `docker-compose.yml`) |
 
-Ví dụ tạo admin trên Windows (PowerShell):
+Chạy lần đầu là có sẵn admin `admin@cassin.local` / `admin-dev-123`. Muốn dùng tài khoản khác thì đặt biến môi trường, ví dụ trên Windows (PowerShell):
 
 ```powershell
-$env:ADMIN_EMAIL = "admin@cassin.local"
-$env:ADMIN_PASSWORD = "admin-dev-123"
+$env:ADMIN_EMAIL = "toi@example.com"
+$env:ADMIN_PASSWORD = "mat-khau-cua-toi"
 mvn spring-boot:run
 ```
 
-#### 3. Chạy frontend
+#### 4. Chạy frontend
 
 ```bash
 cd frontend
@@ -271,6 +283,7 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Ôn thẻ Leitner | [`backend/docs/review-leitner.md`](backend/docs/review-leitner.md) |
 | Cấu trúc frontend, chế độ mock | [`frontend/README.md`](frontend/README.md) |
 | Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`docs/badges/README.md`](docs/badges/README.md) |
+| Sự kiện huy hiệu qua RabbitMQ | [`backend/docs/rabbitmq.md`](backend/docs/rabbitmq.md) |
 
 ## Hướng phát triển
 

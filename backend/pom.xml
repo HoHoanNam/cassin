@@ -102,6 +102,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- RabbitMQ: chuyển sự kiện học tập sang module huy hiệu qua hàng đợi bền
+             (xem backend/docs/rabbitmq.md). Version do spring-boot-starter-parent quản lý. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
         <!-- A simple interface for reading and writing CSV files of various types -->
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -134,6 +141,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Testcontainers: RabbitMQ thật trong Docker cho RabbitBadgeIT -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-rabbitmq</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

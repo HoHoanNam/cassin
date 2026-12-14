@@ -1,0 +1,25 @@
+# [THÊM] Hạ tầng chạy kèm backend khi dev. PostgreSQL vẫn cài trên máy (xem README), ở đây chỉ có RabbitMQ.
+#
+#   docker compose up -d rabbitmq      chạy nền
+#   http://localhost:15672             giao diện quản trị (cassin / cassin): xem queue, message, DLQ
+#   docker compose down                tắt (dữ liệu queue giữ trong volume rabbitmq-data)
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: cassin-rabbitmq
+    ports:
+      - "5672:5672"     # AMQP: backend kết nối vào đây
+      - "15672:15672"   # giao diện quản trị web
+    environment:
+      RABBITMQ_DEFAULT_USER: cassin
+      RABBITMQ_DEFAULT_PASS: cassin
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rabbitmq-data:

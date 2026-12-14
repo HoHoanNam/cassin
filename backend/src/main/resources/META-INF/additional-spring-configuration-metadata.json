@@ -30,6 +30,12 @@
       "type": "java.lang.String",
       "description": "Thư mục chứa ảnh đại diện trên Cloudinary",
       "defaultValue": "cassin/avatars"
+    },
+    {
+      "name": "cassin.messaging.rabbit.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Bật: sự kiện huy hiệu đi qua RabbitMQ (badge.queue). Tắt: xét huy hiệu bằng @Async trong app",
+      "defaultValue": false
     }
   ]
 }
