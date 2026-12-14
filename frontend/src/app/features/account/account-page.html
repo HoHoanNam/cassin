@@ -8,13 +8,32 @@
       <!-- Hồ sơ -->
       <section class="card section" aria-labelledby="profile-heading">
         <div class="identity">
-          <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
+          <!-- [THÊM] Có ảnh thì hiện ảnh, chưa có thì chữ cái đầu của tên -->
+          @if (avatarImage(); as src) {
+            <img class="avatar" [src]="src" alt="" width="64" height="64" />
+          } @else {
+            <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
+          }
           <div class="min-w-0">
             <h2 id="profile-heading" class="section-title">Hồ sơ</h2>
             <p class="m-0 truncate text-sm text-ink-soft">
               {{ user.email }}
               @if (user.role === 'ADMIN') { <span class="chip ml-1">Quản trị viên</span> }
             </p>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <label class="btn btn-secondary btn-sm" [class.pointer-events-none]="savingAvatar()"
+                [attr.aria-disabled]="savingAvatar()">
+                <input type="file" class="sr-only" [accept]="avatarTypes" [disabled]="savingAvatar()"
+                  (change)="onAvatarPicked($event)" />
+                {{ savingAvatar() ? 'Đang lưu...' : user.avatarUrl ? 'Đổi ảnh' : 'Tải ảnh lên' }}
+              </label>
+              @if (user.avatarUrl) {
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="savingAvatar()" (click)="removeAvatar()">
+                  Xóa ảnh
+                </button>
+              }
+              <span class="text-xs text-ink-soft">JPG, PNG, WebP, tối đa 1MB</span>
+            </div>
           </div>
         </div>
 
