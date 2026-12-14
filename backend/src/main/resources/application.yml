@@ -86,7 +86,7 @@ cassin:
   # không cần RabbitMQ (máy chưa cài Docker, integration test). Đặt RABBIT_ENABLED=false để tắt.
   messaging:
     rabbit:
-      enabled: ${RABBIT_ENABLED:false}
+      enabled: ${RABBIT_ENABLED:true}
   # [THÊM] Ảnh đại diện lưu trên Cloudinary. CLOUDINARY_URL lấy ở Dashboard của Cloudinary, dạng
   # cloudinary://<api_key>:<api_secret>@<cloud_name>. Để trống thì tắt upload avatar (API trả 503).
   cloudinary:
