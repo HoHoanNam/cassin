@@ -138,11 +138,14 @@ cassin/
 ├── frontend/
 │   └── src/app/                      core (api, mock, auth, models) · shared/ui · layout · features
 └── docs/
+    ├── local-dev.md                  Khởi động / tắt dự án, xử lý sự cố
     ├── images/                       Ảnh trong README
     └── badges/                       Design pattern huy hiệu + trang xem trước (badge-gallery.html)
 ```
 
 ## Chạy dự án
+
+Bản đầy đủ từng bước (khởi động, tắt, xử lý sự cố): [`docs/local-dev.md`](docs/local-dev.md).
 
 ### Cách nhanh: chỉ xem giao diện (không cần backend)
 
@@ -284,6 +287,7 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Cấu trúc frontend, chế độ mock | [`frontend/README.md`](frontend/README.md) |
 | Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`docs/badges/README.md`](docs/badges/README.md) |
 | Sự kiện huy hiệu qua RabbitMQ | [`backend/docs/rabbitmq.md`](backend/docs/rabbitmq.md) |
+| Khởi động / tắt dự án trên máy dev, xử lý sự cố | [`docs/local-dev.md`](docs/local-dev.md) |
 
 ## Hướng phát triển
 
