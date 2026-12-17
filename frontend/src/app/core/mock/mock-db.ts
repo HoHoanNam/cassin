@@ -26,6 +26,10 @@ export interface DbUser {
   bio: string | null;
   /** [THÊM] Mock lưu ảnh dạng data URL. Optional: dữ liệu mock cũ trong localStorage chưa có field này. */
   avatarUrl?: string | null;
+  /** [THÊM] false = vừa đăng ký, chưa nhập mã. Thiếu field (dữ liệu mock cũ) = đã xác minh. */
+  emailVerified?: boolean;
+  /** [THÊM] Số lần nhập sai mã. */
+  codeAttempts?: number;
 }
 
 export interface DbDeck {

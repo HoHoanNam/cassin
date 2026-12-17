@@ -25,6 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
 @AutoConfigureMockMvc
 @ActiveProfiles("it")
 // [SỬA] Thêm LocalPostgresConfig. Hai config DB loại trừ nhau theo cassin.it.database, chỉ một cái có hiệu lực.
-@Import({ PostgresContainerConfig.class, LocalPostgresConfig.class, TestClockConfig.class })
+// [SỬA] Thêm TestAuthConfig: mã OTP và token Google giả, không gọi ra Internet.
+@Import({ PostgresContainerConfig.class, LocalPostgresConfig.class, TestClockConfig.class, TestAuthConfig.class })
 public @interface IntegrationTest {
 }

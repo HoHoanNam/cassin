@@ -1,0 +1,8 @@
+<!-- [THÊM] Ẩn hoàn toàn (kể cả dải "hoặc") cho tới khi máy chủ bật Google và thư viện nạp xong -->
+<div class="google" [class.is-ready]="ready()" [attr.aria-hidden]="!ready()" [attr.aria-busy]="pending()">
+  <div class="slot" #slot></div>
+  @if (pending()) {
+    <p class="pending" role="status">Đang đăng nhập bằng Google...</p>
+  }
+  <div class="divider" aria-hidden="true"><span>hoặc dùng email</span></div>
+</div>

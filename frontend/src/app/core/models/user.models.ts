@@ -26,6 +26,21 @@ export interface LoginRequest {
   password: string;
 }
 
+/** [THÊM] Khớp VerifyEmailRequest: POST /api/auth/verify-email */
+export interface VerifyEmailRequest {
+  email: string;
+  /** 6 chữ số gửi qua email, hết hạn sau 10 phút. */
+  code: string;
+}
+
+/** [THÊM] Khớp AuthConfigResponse: GET /api/auth/config. googleClientId null = máy chủ chưa bật Google. */
+export interface AuthConfig {
+  googleClientId: string | null;
+}
+
+/** [THÊM] Thời gian chờ giữa 2 lần gửi lại mã, khớp EmailVerificationCode.RESEND_COOLDOWN ở backend. */
+export const RESEND_COOLDOWN_SECONDS = 60;
+
 /** Khớp LoginResponse */
 export interface LoginResponse {
   accessToken: string;
