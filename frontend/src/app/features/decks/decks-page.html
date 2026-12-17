@@ -49,9 +49,11 @@
             <thead>
               <tr>
                 <th scope="col">Tên bộ</th>
-                <th scope="col" class="hidden sm:table-cell">Số từ</th>
+                <!-- [SỬA] Cột Số từ ẩn ở 768–1023px (có sidebar, bảng hẹp): số từ hiện thành dòng nhỏ dưới tên như trên điện thoại -->
+                <th scope="col" class="hidden sm:table-cell md:hidden lg:table-cell">Số từ</th>
                 <th scope="col">Đến hạn</th>
-                <th scope="col" class="hidden md:table-cell">Cập nhật</th>
+                <!-- [SỬA] md → lg: từ 768px đã có sidebar, bảng chưa đủ chỗ cho cột này (gây cuộn ngang) -->
+                <th scope="col" class="hidden lg:table-cell">Cập nhật</th>
                 <th scope="col"><span class="sr-only">Thao tác</span></th>
               </tr>
             </thead>
@@ -63,9 +65,9 @@
                     @if (deck.deckType === 'SYSTEM_DECK') {
                       <span class="chip ml-1.5">Có sẵn</span>
                     }
-                    <span class="block text-[13px] text-ink-soft sm:hidden">{{ deck.wordCount }} từ</span>
+                    <span class="block text-[13px] text-ink-soft sm:hidden md:block lg:hidden">{{ deck.wordCount }} từ</span>
                   </td>
-                  <td class="hidden tabular-nums sm:table-cell">{{ deck.wordCount }}</td>
+                  <td class="hidden tabular-nums sm:table-cell md:hidden lg:table-cell">{{ deck.wordCount }}</td>
                   <td>
                     @if (deck.dueCount > 0) {
                       <span class="font-semibold text-brand">{{ deck.dueCount }} thẻ</span>
@@ -73,7 +75,7 @@
                       <span class="whitespace-nowrap text-ink-soft">Không có</span>
                     }
                   </td>
-                  <td class="hidden text-ink-soft md:table-cell">{{ relativeDay(deck.updatedAt) }}</td>
+                  <td class="hidden text-ink-soft lg:table-cell">{{ relativeDay(deck.updatedAt) }}</td>
                   <td class="text-right">
                     @if (deck.dueCount > 0) {
                       <a class="btn btn-secondary btn-sm" [routerLink]="['/decks', deck.id, 'review']">Ôn</a>

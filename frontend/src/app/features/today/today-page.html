@@ -1,5 +1,6 @@
 <div class="page-pad">
-  <div class="mx-auto max-w-[960px]">
+  <!-- [SỬA] Bỏ giới hạn 960px: trang Hôm nay trải theo bề ngang như các trang khác (lề do .page-pad) -->
+  <div>
     <header class="pb-10 text-center">
       <p class="hand m-0 text-[22px] text-ink-soft">{{ today }}</p>
       <h1 class="hand title">Ôn tập hôm nay</h1>
@@ -20,7 +21,9 @@
             <h2 id="due-heading" class="m-0 text-[26px] font-bold leading-tight">Hôm nay bạn đã ôn xong</h2>
             <p class="m-0 leading-relaxed text-ink-soft">Không còn thẻ nào đến hạn. Muốn học thêm thì bắt đầu vài thẻ mới.</p>
             @if (suggestedNewDeck(); as deck) {
-              <a class="btn btn-primary btn-lg" [routerLink]="['/decks', deck.id, 'review']">Học thẻ mới từ "{{ deck.deckName }}"</a>
+              <!-- [SỬA] Tên bộ dài: cho nút xuống dòng thay vì tràn ra ngoài màn hình điện thoại (gây cuộn ngang) -->
+              <a class="btn btn-primary btn-lg h-auto max-w-full whitespace-normal py-3 text-center"
+                [routerLink]="['/decks', deck.id, 'review']">Học thẻ mới từ "{{ deck.deckName }}"</a>
             } @else {
               <a routerLink="/decks" class="btn btn-primary btn-lg">Thêm từ mới</a>
             }

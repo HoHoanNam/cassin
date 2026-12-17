@@ -1,6 +1,7 @@
-/* Form đọc dễ hơn khi không trải hết chiều ngang màn hình lớn */
+/* Form đọc dễ hơn khi không trải hết chiều ngang màn hình lớn.
+   [SỬA] 720px → 880px theo trang rộng hơn; vẫn giữ giới hạn để ô nhập không dài quá mức */
 .section {
-  max-width: 720px;
+  max-width: 880px;
   padding: 24px;
 }
 
