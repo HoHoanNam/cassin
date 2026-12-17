@@ -6,7 +6,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--bg); /* [SỬA] chữ đảo màu trên nền mực, theme tối vẫn đọc được */
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -58,7 +58,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

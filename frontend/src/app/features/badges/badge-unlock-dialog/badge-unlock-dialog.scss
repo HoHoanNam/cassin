@@ -18,7 +18,7 @@
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    color-mix(in srgb, var(--cat-wash) 55%, #fff) 0deg 11deg,
+    color-mix(in srgb, var(--cat-wash) 55%, var(--surface)) 0deg 11deg,
     transparent 11deg 30deg
   );
   mask: radial-gradient(circle, #000 30%, transparent 70%);
@@ -50,14 +50,14 @@
 }
 
 .chip-metal {
-  background: color-mix(in srgb, var(--metal) 28%, #fff);
+  background: color-mix(in srgb, var(--metal) 28%, var(--surface));
   color: var(--ink);
   font-weight: 600;
 }
 
 .chip-cat {
-  background: color-mix(in srgb, var(--cat-wash) 35%, #fff);
-  color: color-mix(in srgb, var(--cat) 80%, #000);
+  background: color-mix(in srgb, var(--cat-wash) 35%, var(--surface));
+  color: color-mix(in srgb, var(--cat) 80%, var(--ink));
   font-weight: 600;
 }
 

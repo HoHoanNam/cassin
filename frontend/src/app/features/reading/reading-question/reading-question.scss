@@ -42,7 +42,7 @@
 .option-selected .letter {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
 }
 
 .tfng {
@@ -68,7 +68,7 @@
 .tfng-btn[aria-checked='true'] {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
 }
 
 /* Ô điền từ nằm ngay trong câu, như chỗ trống trên đề giấy */
@@ -132,7 +132,7 @@
 
   app-icon {
     margin-top: 2px;
-    color: #c99a06;
+    color: var(--gold);
   }
 
   b {
@@ -142,7 +142,7 @@
   mark {
     padding: 0 2px;
     border-radius: 3px;
-    background: #fff1a8;
+    background: var(--highlight);
     color: var(--ink);
     font-weight: 600;
   }
@@ -150,5 +150,5 @@
 
 .hint-btn {
   margin-left: -10px;
-  color: #a17c00;
+  color: var(--gold-ink);
 }

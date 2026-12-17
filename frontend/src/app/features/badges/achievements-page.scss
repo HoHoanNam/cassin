@@ -10,8 +10,8 @@
   padding: 28px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 92% 0%, #fff4d6 0, transparent 45%),
-    radial-gradient(circle at 70% 110%, #eaf0fb 0, transparent 45%), var(--surface);
+    radial-gradient(circle at 92% 0%, var(--hero-warm) 0, transparent 45%),
+    radial-gradient(circle at 70% 110%, var(--hero-cool) 0, transparent 45%), var(--surface);
 }
 
 .tally {
@@ -87,8 +87,8 @@
   left: 0;
   height: 14px;
   border-radius: 4px;
-  background: #e9dcc7;
-  box-shadow: inset 0 -4px 0 #d6c3a5;
+  background: var(--shelf);
+  box-shadow: inset 0 -4px 0 var(--shelf-edge);
 }
 
 /* ---------- Thanh tiến độ ---------- */
@@ -182,7 +182,7 @@
 
 /* Nền nhạt màu nhóm phía trên, mờ dần xuống dưới */
 .tile {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cat-wash) 26%, #fff) 0, #fff 62%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cat-wash) 26%, var(--surface)) 0, var(--surface) 62%);
 }
 
 .tile-cat {
@@ -227,7 +227,7 @@
 
 .cat-chip[aria-pressed='true'] {
   border-color: var(--cat);
-  background: color-mix(in srgb, var(--cat-wash) 30%, #fff);
+  background: color-mix(in srgb, var(--cat-wash) 30%, var(--surface));
   font-weight: 600;
 }
 
@@ -243,7 +243,7 @@
 }
 
 .tile-locked {
-  background: linear-gradient(180deg, #f7f6fa 0, #fff 62%);
+  background: linear-gradient(180deg, var(--wash-soft) 0, var(--surface) 62%);
 }
 
 .tile-locked .font-semibold {
@@ -255,9 +255,9 @@
   margin-top: 6px;
   padding: 1px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c, #3b3f9e) 22%, #fff);
+  background: color-mix(in srgb, var(--c, #3b3f9e) 22%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-dark, #23256a) 45%, transparent);
-  color: color-mix(in srgb, var(--c-dark, #23256a) 85%, #000);
+  color: color-mix(in srgb, var(--c-dark, #23256a) 85%, var(--ink));
   font-size: 12px;
   font-weight: 600;
 }
@@ -277,7 +277,7 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--cat-wash) 55%, #fff) 0,
+    color-mix(in srgb, var(--cat-wash) 55%, var(--surface)) 0,
     transparent 70%
   );
 }
@@ -301,7 +301,7 @@
 
 .rung-on {
   border-color: color-mix(in srgb, var(--cat) 35%, transparent);
-  background: color-mix(in srgb, var(--cat-wash) 18%, #fff);
+  background: color-mix(in srgb, var(--cat-wash) 18%, var(--surface));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,7 @@
 /* Đáp án đang được chọn là đúng: viền xanh lá, giống dấu tích của cô giáo */
 .option-row.is-correct {
   border-color: var(--success);
-  background: #f1f8f3;
+  background: var(--success-wash-soft);
 }
 
 .letter {
@@ -31,7 +31,7 @@
 
 .is-correct .letter {
   background: var(--success);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
 }
 
 .correct-toggle {

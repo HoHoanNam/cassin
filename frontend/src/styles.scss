@@ -36,6 +36,27 @@
   --danger-wash: #fcecec;
   --success: #2f7d4a;
 
+  /* [THÊM] Màu theo ngữ nghĩa thay cho các mã màu viết cứng trong component (để theme tối đổi được) */
+  --on-accent: #fff;              /* chữ/icon nằm trên nền brand hoặc danger */
+  --shadow-rgb: 35 38 74;         /* màu bóng đổ: rgb(var(--shadow-rgb) / 0.45) */
+  --success-ink: #1d6b40;         /* chữ xanh lá trên nền nhạt */
+  --success-wash: #e6f2ea;        /* nền báo đúng */
+  --success-wash-soft: #f2f8f4;
+  --gold: #c99a06;                /* sao, gợi ý */
+  --gold-ink: #a17c00;
+  --highlight: #fff1a8;           /* bút dạ quang trong bài đọc */
+  --highlight-line: #f2c94c;
+  --danger-line: #e9b1b1;
+  --wash-soft: #f8f7fc;           /* nền rất nhạt cho khối phụ */
+  --track: #e6e1f0;               /* rãnh thanh tiến độ */
+  --glass: rgba(252, 252, 247, 0.94); /* thanh dính trên cùng, nhìn xuyên nhẹ */
+  --hero-warm: #fff4d6;
+  --hero-cool: #eaf0fb;
+  --shelf: #e9dcc7;               /* kệ gỗ trang Thành tích */
+  --shelf-edge: #d6c3a5;
+  --card-shadow: 0 10px 24px -20px rgba(35, 38, 74, 0.45);
+  --toast-ok: #9fd3a7;            /* icon thành công trên toast nền mực */
+
   /* ---- Vở ô li (chỉ dùng ở trang học chính) ---- */
   --nb-paper: #fcfcf7;
   --nb-grid-major: #c3b3e2;
@@ -51,6 +72,66 @@
 
   /* Chiều cao thanh điều hướng dưới đáy trên điện thoại (để chừa chỗ cho nội dung) */
   --bottom-nav-h: 72px;
+}
+
+/* ======================= [THÊM] Theme tối: "Thành phố đêm trăng" =======================
+   ThemeService đặt data-theme="dark" lên <html>. Chỉ đổi GIÁ TRỊ biến màu, component không cần sửa.
+   Chữ dùng màu kem ấm (không trắng tinh) để đỡ chói; nút chính có chữ xanh đen trên nền xanh sáng. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0c1424;
+  --surface: #141f35;
+  --line: #22304c;
+  --card-line: #2c3d63;
+  --divider: #1d2944;
+  --field: #3a4a70;
+  --chip: #1f2c48;
+  --skeleton: #1c2843;
+  --skeleton-soft: #18233b;
+
+  --ink: #efe8d6;
+  --ink-soft: #a9b1c7;
+  --ink-faint: #6f7a97;
+  --brand: #6b93f5;
+  --brand-dark: #8aabf8;
+  --brand-tint: #2a3f6e;
+  --brand-wash: #1a2948;
+  --danger: #ff8a7f;
+  --danger-dark: #ffa59c;
+  --danger-wash: #3a1d27;
+  --success: #5cc98a;
+
+  --on-accent: #0b1430;
+  --shadow-rgb: 0 0 0;
+  --success-ink: #86dca7;
+  --success-wash: #16301f;
+  --success-wash-soft: #132a1c;
+  --gold: #e8c35d;
+  --gold-ink: #e3c06a;
+  --highlight: rgba(243, 213, 140, 0.24);
+  --highlight-line: #c9a03c;
+  --danger-line: #7a3a40;
+  --wash-soft: #182339;
+  --track: #24314f;
+  --glass: rgba(12, 20, 36, 0.9);
+  --hero-warm: rgba(243, 213, 140, 0.12);
+  --hero-cool: rgba(107, 147, 245, 0.12);
+  --shelf: #3a3148;
+  --shelf-edge: #2a2236;
+  --card-rule: #243457; /* dòng kẻ trên thẻ flashcard */
+  --toast-ok: #2f7d4a;
+  /* "Bóng đổ sáng": viền ánh trăng rất mảnh + bóng tối sâu + quầng vàng nhẹ → thẻ nổi lên khỏi nền thành phố */
+  --card-shadow:
+    0 0 0 1px rgba(243, 213, 140, 0.06),
+    0 18px 40px -18px rgba(0, 0, 0, 0.75),
+    0 0 32px -8px rgba(243, 213, 140, 0.14);
+
+  /* Vở ô li không dùng ở theme tối (thay bằng cảnh thành phố), giữ giá trị cho các chỗ còn tham chiếu */
+  --nb-paper: #0a1330;
+  --nb-grid-major: rgba(230, 192, 104, 0.12);
+  --nb-grid-minor: rgba(230, 192, 104, 0.04);
+  --nb-margin-red: rgba(232, 190, 96, 0.55);
 }
 
 /* [THÊM] Tablet (có sidebar nhưng màn hẹp): 2 ô mỗi bên làm nội dung quá hẹp → còn 1 ô */
@@ -140,12 +221,12 @@
 
   .btn-primary {
     background: var(--brand);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .btn-primary:hover:not(:disabled) {
     background: var(--brand-dark);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .btn-secondary {
@@ -161,12 +242,12 @@
 
   .btn-danger {
     background: var(--danger-dark);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .btn-danger:hover:not(:disabled) {
-    background: #962020;
-    color: #fff;
+    background: var(--danger); /* [SỬA] dùng biến màu để theme tối đổi theo */
+    color: var(--on-accent);
   }
 
   .btn-ghost {
@@ -205,7 +286,7 @@
   }
 
   .card-raised {
-    box-shadow: 0 10px 24px -20px rgba(35, 38, 74, 0.45);
+    box-shadow: var(--card-shadow);
   }
 
   /* Danh sách dạng thẻ: <ul class="card list-card"><li class="list-row">... */
@@ -439,7 +520,7 @@
     background: var(--surface);
     color: var(--ink);
     font-weight: 600;
-    box-shadow: 0 1px 2px rgba(35, 38, 74, 0.12);
+    box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.12);
   }
 
   /* ---------- Vở ô li ----------
@@ -456,6 +537,36 @@
       linear-gradient(90deg, var(--nb-grid-major) 1px, transparent 1px),
       linear-gradient(var(--nb-grid-minor) 1px, transparent 1px);
     background-size: 100% 100%, 40px 40px, 40px 40px, 100% 10px;
+  }
+
+  /* [THÊM] Theme tối: thay vở ô li bằng cảnh thành phố đêm (public/night-city.svg) + trăng (public/moon.svg).
+     Cả hai đứng yên khi cuộn (fixed). Trời ở phía trên rất "lặng" nên tiêu đề trang đọc rõ. */
+  :root[data-theme='dark'] .notebook {
+    background-color: #0a1330;
+    background-image: url('/moon.svg'), url('/night-city.svg');
+    background-size: 300px 300px, cover;
+    background-position: right 8px top -36px, center bottom;
+    background-repeat: no-repeat;
+    background-attachment: fixed, fixed;
+    /* Chữ nằm thẳng trên nền đêm (tiêu đề, mô tả) có bóng tối + quầng trăng nhẹ để không chìm */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), 0 0 16px rgba(243, 213, 140, 0.16);
+  }
+
+  /* Điện thoại: trăng nhỏ lại và nằm giữa mép phải để không đè lên tiêu đề trang (chữ trải hết bề ngang) */
+  @media (max-width: 767px) {
+    :root[data-theme='dark'] .notebook {
+      background-size: 200px 200px, cover;
+      background-position: right -48px top 42%, center bottom;
+    }
+  }
+
+  /* Bóng chữ chỉ dành cho chữ nằm trực tiếp trên nền: bề mặt (thẻ, nút, ô nhập...) tắt đi, con bên trong kế thừa */
+  :root[data-theme='dark'] .notebook :is(.card, .btn, .input, .chip, .segmented, .table, dialog, [role='dialog'], [role='menu'], app-range-slider) {
+    text-shadow: none;
+  }
+
+  :root[data-theme='dark'] .card {
+    box-shadow: var(--card-shadow);
   }
 
   /* Khoảng đệm cho trang nằm trên nền vở ô li: lề trái luôn VƯỢT QUA đường lề đỏ,
@@ -477,8 +588,21 @@
     background-color: var(--surface);
     background-image:
       linear-gradient(transparent 46px, var(--nb-margin-red) 46px, var(--nb-margin-red) 48px, transparent 48px),
-      repeating-linear-gradient(transparent 0 39px, #dfe7f5 39px 40px);
+      repeating-linear-gradient(transparent 0 39px, var(--card-rule, #dfe7f5) 39px 40px);
   }
+}
+
+/* [THÊM] Hiệu ứng loang tròn khi đổi theme (ThemeService gắn class theme-reveal lúc đang chuyển).
+   Tắt hiệu ứng mờ mặc định; ảnh giao diện MỚI nằm trên và được mở dần bằng clip-path từ nút bấm.
+   Chỉ áp khi đổi theme, hiệu ứng chuyển trang (withViewTransitions) vẫn giữ kiểu mờ dần mặc định. */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-reveal::view-transition-new(root) {
+  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

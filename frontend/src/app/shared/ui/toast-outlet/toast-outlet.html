@@ -2,7 +2,7 @@
   @for (toast of toasts.toasts(); track toast.id) {
     <div class="toast" [class.toast-error]="toast.kind === 'error'" [attr.role]="toast.kind === 'error' ? 'alert' : 'status'">
       @switch (toast.kind) {
-        @case ('success') { <app-icon class="text-[#9fd3a7]" name="check" [strokeWidth]="2.2" /> }
+        @case ('success') { <app-icon class="text-[var(--toast-ok)]" name="check" [strokeWidth]="2.2" /> }
         @case ('error') { <app-icon class="text-danger-dark" name="alert" [strokeWidth]="2" /> }
         @default { <app-icon class="text-brand-tint" name="info" [strokeWidth]="2" /> }
       }

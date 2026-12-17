@@ -1,5 +1,5 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -14,6 +14,7 @@ import { provideApi } from './core/api/provide-api';
 import { APP_ENV } from './core/config/app-env';
 
 import { LearnerPreloading } from './core/routing/learner-preloading';
+import { ThemeService } from './core/theme/theme.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -31,5 +32,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     // Mock hay API thật: chọn bằng lệnh chạy (npm start / npm run start:mock), xem src/environments/
     provideApi(APP_ENV.useMockApi),
+    // [THÊM] Khởi tạo theme ngay khi app chạy (kể cả trang đăng nhập) và theo dõi cài đặt sáng/tối của máy
+    provideAppInitializer(() => void inject(ThemeService)),
   ],
 };

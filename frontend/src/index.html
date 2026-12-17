@@ -7,6 +7,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Cassin: ôn từ vựng tiếng Anh bằng flashcard theo phương pháp hộp Leitner và luyện ngữ pháp qua bài kiểm tra ngắn.">
   <meta name="theme-color" content="#fbfaf7">
+  <!-- [THÊM] Đặt theme TRƯỚC khi trang vẽ để không nháy nền sáng khi người dùng đã chọn theme tối.
+       Khóa và cách chọn phải khớp ThemeService (core/theme/theme.service.ts). -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cassin.theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+      if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0c1424');
+    })();
+  </script>
   <!-- Trình duyệt mới dùng bản SVG (nét sắc mọi kích thước); trình duyệt cũ dùng .ico -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">

@@ -46,7 +46,7 @@
 
 .shortcut:hover {
   border-color: var(--brand-tint);
-  box-shadow: 0 10px 24px -20px rgba(35, 38, 74, 0.45);
+  box-shadow: 0 10px 24px -20px rgb(var(--shadow-rgb) / 0.45);
   color: var(--ink);
 }
 

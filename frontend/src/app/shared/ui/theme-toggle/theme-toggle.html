@@ -1,0 +1,7 @@
+<button type="button" class="toggle" [class.toggle-icon]="variant() === 'icon'" [attr.aria-label]="label()"
+  [attr.aria-pressed]="isDark()" [title]="label()" (click)="toggle($event)">
+  <app-icon [name]="isDark() ? 'sun' : 'moon'" [size]="20" />
+  @if (variant() === 'row') {
+    <span class="flex-1 text-left">{{ isDark() ? 'Giao diện sáng' : 'Giao diện tối' }}</span>
+  }
+</button>

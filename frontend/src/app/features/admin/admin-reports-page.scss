@@ -12,8 +12,8 @@
 }
 
 .status[data-status='RESOLVED'] {
-  background: #e3f4ea;
-  color: #1d6b40;
+  background: var(--success-wash);
+  color: var(--success-ink);
 }
 
 .status[data-status='REJECTED'] {

@@ -52,7 +52,7 @@ app-sidebar {
   padding: 10px 16px;
   border-radius: 8px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
   font-weight: 600;
 }
 
