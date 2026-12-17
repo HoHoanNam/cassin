@@ -55,6 +55,7 @@
   --shelf: #e9dcc7;               /* kệ gỗ trang Thành tích */
   --shelf-edge: #d6c3a5;
   --card-shadow: 0 10px 24px -20px rgba(35, 38, 74, 0.45);
+  --row-hover: #fcfbfe;           /* [THÊM] nền dòng bảng khi rê chuột */
   --toast-ok: #9fd3a7;            /* icon thành công trên toast nền mực */
 
   /* ---- Vở ô li (chỉ dùng ở trang học chính) ---- */
@@ -120,6 +121,7 @@
   --shelf: #3a3148;
   --shelf-edge: #2a2236;
   --card-rule: #243457; /* dòng kẻ trên thẻ flashcard */
+  --row-hover: #22335a; /* [THÊM] vẫn xanh đen như thẻ (#141f35) nhưng sáng hơn khoảng 35% */
   --toast-ok: #2f7d4a;
   /* "Bóng đổ sáng": viền ánh trăng rất mảnh + bóng tối sâu + quầng vàng nhẹ → thẻ nổi lên khỏi nền thành phố */
   --card-shadow:
@@ -458,8 +460,9 @@
       border-bottom: 0;
     }
 
+    /* [SỬA] Dùng biến màu: theme tối không còn nháy nền trắng làm chữ kem biến mất khi rê chuột */
     tbody tr:hover {
-      background: #fcfbfe;
+      background: var(--row-hover);
     }
   }
 
