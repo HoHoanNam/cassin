@@ -48,6 +48,14 @@ cd backend
 mvn spring-boot:run
 ```
 
+Bí mật trên máy (vd. `CLOUDINARY_URL` để đổi ảnh đại diện) đặt trong file `backend/.env`. File này đã bị `.gitignore`, không bao giờ bị commit. Lần đầu tạo từ file mẫu rồi điền giá trị:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Mỗi dòng có dạng `TÊN=giá trị`, không có dấu ngoặc kép. Sửa file xong thì chạy lại backend. Biến môi trường đặt bằng `$env:` vẫn được ưu tiên hơn giá trị trong file.
+
 Backend sẵn sàng khi log in ra dòng `Started CassinApplication`. Lần chạy đầu, Flyway tự tạo bảng và dữ liệu mẫu. Giữ nguyên terminal này trong lúc làm việc.
 
 ### 4. Frontend (terminal 2)

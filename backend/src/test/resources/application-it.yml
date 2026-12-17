@@ -28,6 +28,8 @@ cassin:
   messaging:
     rabbit:
       enabled: false # [THÊM] IT dùng đường @Async (đồng bộ ở trên). Riêng RabbitBadgeIT bật lại + RabbitMQ trong Docker
+  cloudinary:
+    url: "" # [THÊM] IT không bao giờ upload thật, kể cả khi máy dev có CLOUDINARY_URL trong backend/.env
   admin: # AdminBootstrap tạo sẵn admin → section 3 (báo lỗi) dùng
     email: admin@it.local
     password: admin-it-12345
