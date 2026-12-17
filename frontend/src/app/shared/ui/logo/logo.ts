@@ -1,10 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+// [THÊM] Mỗi logo một id mask riêng: trang có nhiều logo (sidebar bị ẩn trên điện thoại + thanh trên cùng),
+// dùng chung id thì logo đang hiện có thể trỏ vào mask nằm trong logo đang bị ẩn và mất phần khoét.
+let nextMaskId = 0;
+
 /**
  * Logo Cassin = biểu tượng + chữ.
  *
- * Biểu tượng: hai tấm thẻ học chồng lên nhau. Thẻ trước có đường lề đỏ như vở ô li
- * và một dấu tích bút xanh, nghĩa là "đã nhớ" (bấm Nhớ → thẻ lên hộp sau).
+ * [SỬA] Biểu tượng: chú chim sẻ màu xanh bút bi đậu trên cành vàng (cành gợi dòng kẻ trong vở).
+ * Cánh hình giọt đậm hơn thân, tách bằng một khe trắng; ngực vàng trăng, cùng tông với theme tối.
  * Chữ "Cassin" viết tay (Patrick Hand), cùng kiểu chữ tiêu đề của app.
  *
  * variant "light": dùng trên nền tối (chân trang landing) → chữ trắng.
@@ -17,6 +21,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Logo {
+  protected readonly maskId = `cassin-logo-cut-${nextMaskId++}`;
+
   /** Chiều cao biểu tượng (px). Chữ tự co theo. */
   readonly size = input(32);
   readonly showWordmark = input(true);

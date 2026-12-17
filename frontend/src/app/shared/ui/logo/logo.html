@@ -1,14 +1,28 @@
 <span class="logo" [class.logo-light]="variant() === 'light'" [style.--logo-size.px]="size()">
-  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-    <!-- Thẻ phía sau -->
-    <rect x="11" y="4" width="23" height="28" rx="4" transform="rotate(9 22.5 18)" class="card-back" />
-    <!-- Thẻ phía trước: lề đỏ + dòng kẻ + dấu tích -->
-    <g transform="rotate(-7 18 22)">
-      <rect x="6" y="8" width="24" height="28" rx="4" class="card-front" />
-      <line x1="7.5" y1="15" x2="28.5" y2="15" class="margin" />
-      <line x1="10" y1="29.5" x2="26" y2="29.5" class="ruled" />
-      <path d="M11.5 22.5l3.6 3.6 7.4-8.2" class="tick" />
+  <!-- [SỬA] Biểu tượng mới: chim sẻ đậu trên cành (phương án E6+). Khe trắng quanh cánh và mắt là phần
+       khoét trong suốt thật (mask), nên logo đặt trên nền nào cũng đúng. -->
+  <svg class="mark" viewBox="0 0 128 128" aria-hidden="true">
+    <defs>
+      <mask [attr.id]="maskId">
+        <rect width="128" height="128" fill="#fff" />
+        <!-- viền cánh và mắt: màu đen trong mask = khoét -->
+        <path d="M62 46 C80 50 88 72 74 88 C64 98 48 100 30 101 C44 88 48 66 62 46 Z"
+          fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" />
+        <circle cx="90" cy="34" r="5" fill="#000" />
+      </mask>
+    </defs>
+    <g [attr.mask]="'url(#' + maskId + ')'">
+      <!-- Thân: đầu tròn, mỏ hình nón, đuôi chẻ -->
+      <path class="body" d="M66 24 C76 15 95 16 102 30 C103 32 103.5 34 103.5 35 L116 41 L103 46.5 C108 67 98 90 74 100 C62 105 50 104 42 100 L18 114 L13 106 L33 92 C26 76 30 56 46 42 C52 36 58 30 66 24 Z" />
+      <!-- Ngực màu vàng trăng -->
+      <path class="accent" d="M103 46.5 C108 67 98 90 74 100 C88 88 96 70 96 52 Z" />
+      <!-- Cánh hình giọt, đậm hơn thân -->
+      <path class="wing" d="M62 46 C80 50 88 72 74 88 C64 98 48 100 30 101 C44 88 48 66 62 46 Z" />
     </g>
+    <circle class="body" cx="90.6" cy="34.6" r="2.4" />
+    <!-- Chân và cành đậu (cành vàng gợi dòng kẻ trong vở) -->
+    <path class="legs" d="M64 101 L61 110 M74 98 L73 109" />
+    <path class="perch" d="M40 112 L108 104" />
   </svg>
   @if (showWordmark()) {
     <span class="wordmark" aria-hidden="true">Cassin</span>

@@ -8,45 +8,45 @@
   gap: calc(var(--logo-size) * 0.2);
   color: var(--brand);
   line-height: 1;
+
+  /* [SỬA] Màu của chim sẻ: thân theo màu chữ (brand), cánh đậm hơn, ngực và cành vàng trăng */
+  --logo-wing: color-mix(in srgb, currentColor 72%, #000);
+  --logo-accent: #f0b23e;
 }
 
 .mark {
-  /* Hình trong SVG chừa lề để thẻ xoay không bị cắt, nên vẽ to hơn chiều cao chữ một chút cho cân. */
-  width: calc(var(--logo-size) * 1.25);
-  height: calc(var(--logo-size) * 1.25);
-  margin: calc(var(--logo-size) * -0.125) 0;
+  /* Chim chiếm gần hết khung 128×128 → vẽ to hơn chiều cao chữ một chút cho cân */
+  width: calc(var(--logo-size) * 1.2);
+  height: calc(var(--logo-size) * 1.2);
+  margin: calc(var(--logo-size) * -0.1) 0;
   flex: none;
   overflow: visible;
 }
 
-.card-back {
-  fill: var(--brand-tint);
+.body {
+  fill: currentColor;
 }
 
-.card-front {
-  fill: #fff;
-  stroke: var(--brand);
-  stroke-width: 2.2;
+.wing {
+  fill: var(--logo-wing);
 }
 
-.margin {
-  stroke: var(--nb-margin-red);
-  stroke-width: 1.8;
-  stroke-linecap: round;
+.accent {
+  fill: var(--logo-accent);
 }
 
-.ruled {
-  stroke: var(--brand-tint);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.tick {
+.legs {
   fill: none;
-  stroke: var(--brand);
-  stroke-width: 2.8;
+  stroke: currentColor;
+  stroke-width: 3.4;
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+.perch {
+  fill: none;
+  stroke: var(--logo-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
 /* Chữ hiển thị có aria-hidden; trình đọc màn hình đọc chữ "Cassin" trong .sr-only (có cả khi ẩn chữ). */
@@ -57,19 +57,15 @@
   transform: translateY(-0.04em);
 }
 
+/* [THÊM] Theme tối: brand đã sáng hơn; cánh đậm vừa phải, vàng nhạt hơn cho dịu mắt */
+:host-context([data-theme='dark']) .logo {
+  --logo-wing: color-mix(in srgb, currentColor 70%, #0c1424);
+  --logo-accent: #f3d58c;
+}
+
+/* Trên nền tối cố định (chân trang landing): chim và chữ trắng, cánh xanh nhạt */
 .logo-light {
   color: #fff;
-
-  .card-back {
-    fill: rgba(255, 255, 255, 0.35);
-  }
-
-  .card-front {
-    stroke: #fff;
-    fill: #fff;
-  }
-
-  .tick {
-    stroke: var(--brand);
-  }
+  --logo-wing: #c9d6f4;
+  --logo-accent: #f3d58c;
 }
