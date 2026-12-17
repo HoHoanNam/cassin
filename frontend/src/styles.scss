@@ -44,12 +44,20 @@
   /* Vị trí đường lề đỏ. Phải là BỘI SỐ của 40px (cỡ ô lớn) để lề đỏ nằm đè đúng lên
      một đường kẻ dọc tím. Trước đây là 72px → lề đỏ lệch cạnh đường kẻ tím ở 80px. */
   --nb-margin-x: 80px;
+  --nb-gutter: 80px; /* [THÊM] 2 ô vở: khoảng cách nội dung ↔ đường kẻ đỏ và ↔ mép phải */
 
   --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-hand: 'Patrick Hand', 'Be Vietnam Pro', cursive;
 
   /* Chiều cao thanh điều hướng dưới đáy trên điện thoại (để chừa chỗ cho nội dung) */
   --bottom-nav-h: 72px;
+}
+
+/* [THÊM] Tablet (có sidebar nhưng màn hẹp): 2 ô mỗi bên làm nội dung quá hẹp → còn 1 ô */
+@media (max-width: 1023px) {
+  :root {
+    --nb-gutter: 40px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -222,10 +230,10 @@
   }
 
   /* ---------- Trang ---------- */
+  /* [SỬA] Bỏ giới hạn 1000px + canh giữa: nội dung trải theo bề ngang màn hình, khoảng cách hai bên do .page-pad quyết định
+     (cách đường kẻ đỏ 2 ô bên trái, chừa 2 ô bên phải). */
   .page-container {
     width: 100%;
-    max-width: 1000px;
-    margin-inline: auto;
   }
 
   .page-title {
@@ -452,8 +460,10 @@
 
   /* Khoảng đệm cho trang nằm trên nền vở ô li: lề trái luôn VƯỢT QUA đường lề đỏ,
      để chữ không bao giờ đè lên đường kẻ đỏ (giống viết vở thật: chữ nằm bên phải lề). */
+  /* [SỬA] Màn hình từ 768px: cách đường kẻ đỏ đúng 2 ô (2 × 40px), bằng khoảng từ mép trái tới đường kẻ đỏ,
+     và chừa 2 ô ở mép phải cho cân. Mép nội dung trùng đường kẻ dọc của vở. */
   .page-pad {
-    padding: 40px 32px 80px calc(var(--nb-margin-x) + 40px);
+    padding: 40px var(--nb-gutter) 80px calc(var(--nb-margin-x) + var(--nb-gutter));
   }
 
   @media (max-width: 767px) {
