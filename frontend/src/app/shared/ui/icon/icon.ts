@@ -9,7 +9,8 @@ export type IconName =
   | 'monitor' | 'phone' // [THÊM] thiết bị đang đăng nhập
   | 'book' | 'bulb' // [THÊM] bài đọc hiểu, nút gợi ý
   | 'trophy' | 'lock' // [THÊM] huy hiệu
-  | 'volume' | 'sun'; // [THÊM] phát âm, từ của ngày
+  | 'volume' | 'sun' // [THÊM] phát âm, từ của ngày
+  | 'moon'; // [THÊM] nút đổi sang giao diện tối
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.

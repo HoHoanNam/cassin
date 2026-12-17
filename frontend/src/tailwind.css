@@ -32,6 +32,8 @@
   --color-danger-dark: var(--danger-dark);
   --color-danger-wash: var(--danger-wash);
   --color-success: var(--success);
+  --color-gold: var(--gold); /* [THÊM] */
+  --color-gold-ink: var(--gold-ink); /* [THÊM] */
 
   --font-sans: var(--font-body);
   --font-hand: var(--font-hand);

@@ -33,8 +33,8 @@ mark {
 
 /* Bút dạ quang vàng: cụm đồng nghĩa mà gợi ý chỉ tới */
 .mark-hint {
-  background: #fff1a8;
-  box-shadow: inset 0 -2px 0 #f2c94c;
+  background: var(--highlight);
+  box-shadow: inset 0 -2px 0 var(--highlight-line);
 }
 
 /* Gạch chân xanh: câu bằng chứng ở trang kết quả */

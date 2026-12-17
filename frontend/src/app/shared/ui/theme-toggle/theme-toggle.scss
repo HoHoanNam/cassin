@@ -1,0 +1,28 @@
+/* Cùng dáng với mục điều hướng trong sidebar để nằm liền mạch phía trên menu tài khoản */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--chip);
+}
+
+.toggle-icon {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-radius: 999px;
+}

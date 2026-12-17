@@ -35,12 +35,12 @@
 
 .device-current .device-icon {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg); /* [SỬA] chữ đảo màu trên nền mực, theme tối vẫn đọc được */
 }
 
 .chip-current {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg); /* [SỬA] chữ đảo màu trên nền mực, theme tối vẫn đọc được */
 }
 
 /* Màn hình hẹp: bỏ icon thiết bị để tên + thời gian không bị gãy dòng nhiều */

@@ -6,12 +6,13 @@ import { StudyStatsStore } from '../../core/state/study-stats.store';
 import { Icon } from '../../shared/ui/icon/icon';
 import { Logo } from '../../shared/ui/logo/logo';
 import { ADMIN_NAV_ITEM, NAV_ITEMS } from '../nav-items';
+import { ThemeToggle } from '../../shared/ui/theme-toggle/theme-toggle';
 import { UserMenu } from '../user-menu/user-menu';
 
 /** Thanh điều hướng bên trái (màn hình từ 768px trở lên). */
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, Icon, Logo, UserMenu],
+  imports: [RouterLink, RouterLinkActive, Icon, Logo, UserMenu, ThemeToggle],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

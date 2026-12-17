@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(252, 252, 247, 0.94);
+  background: var(--glass);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(4px);
 }
@@ -11,7 +11,7 @@
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: #e6e1f0;
+  background: var(--track);
 }
 
 .progress-bar {
@@ -30,7 +30,7 @@
   padding: 18px 28px 32px;
   border: 1px solid var(--card-line);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(35, 38, 74, 0.06);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.06);
 }
 
 @media (max-width: 520px) {
@@ -69,7 +69,7 @@
   padding: 10px 12px;
   border: 1.5px dashed var(--line);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .pool {
@@ -87,7 +87,7 @@
   color: var(--ink);
   font: 500 17px/1 var(--font-body);
   cursor: pointer;
-  box-shadow: 0 1px 0 rgba(35, 38, 74, 0.08);
+  box-shadow: 0 1px 0 rgb(var(--shadow-rgb) / 0.08);
 }
 
 .piece:hover:not(:disabled) {
@@ -117,8 +117,8 @@
 
 .verdict-ok {
   border-color: var(--success);
-  background: #eaf6ef;
-  color: #1d6b40;
+  background: var(--success-wash);
+  color: var(--success-ink);
 }
 
 .summary {

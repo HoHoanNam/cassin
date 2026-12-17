@@ -15,7 +15,7 @@
 }
 
 .modal::backdrop {
-  background: rgba(35, 38, 74, 0.45);
+  background: rgb(var(--shadow-rgb) / 0.45);
 }
 
 .modal[open] {

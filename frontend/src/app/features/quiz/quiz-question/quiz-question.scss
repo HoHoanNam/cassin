@@ -43,5 +43,5 @@
 .option-selected .letter {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent); /* [SỬA] */
 }

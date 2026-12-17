@@ -24,5 +24,5 @@
   border: 1px solid var(--card-line);
   border-radius: 10px;
   transform: rotate(-2deg);
-  box-shadow: 0 22px 36px -26px rgba(35, 38, 74, 0.55);
+  box-shadow: 0 22px 36px -26px rgb(var(--shadow-rgb) / 0.55);
 }

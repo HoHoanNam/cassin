@@ -10,7 +10,7 @@
   padding: 64px 32px 32px;
   border: 1px solid var(--card-line);
   border-radius: 12px;
-  box-shadow: 0 24px 40px -30px rgba(35, 38, 74, 0.6);
+  box-shadow: 0 24px 40px -30px rgb(var(--shadow-rgb) / 0.6);
   color: inherit;
   font: inherit;
   cursor: pointer;
