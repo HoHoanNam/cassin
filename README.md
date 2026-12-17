@@ -200,7 +200,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (để trống thì dùng giá trị mặc định cho máy dev):
+API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (để trống thì dùng giá trị mặc định cho máy dev). Trên máy dev có thể ghi các biến vào `backend/.env` (mẫu: `backend/.env.example`, file đã bị `.gitignore`):
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|

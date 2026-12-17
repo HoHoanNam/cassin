@@ -2,6 +2,13 @@ spring:
   application:
     name: cassin
 
+  # [THÊM] Đọc bí mật trên máy dev từ file backend/.env (đã bị .gitignore, KHÔNG commit). Mẫu: backend/.env.example
+  # Mỗi dòng TÊN=giá trị, vd. CLOUDINARY_URL=cloudinary://... → dùng được như biến môi trường ${CLOUDINARY_URL}.
+  # optional: không có file thì bỏ qua. Hai đường dẫn: chạy từ thư mục backend/ hoặc từ thư mục gốc của repo.
+  # Biến môi trường thật (vd. trên server) vẫn được ưu tiên hơn giá trị trong file.
+  config:
+    import: optional:file:.env[.properties],optional:file:backend/.env[.properties]
+
   datasource:
     # PostgreSQL cai truc tiep tren may. Doi gia tri qua bien moi truong, khong sua cung mat khau o day.
     url: ${DB_URL:jdbc:postgresql://localhost:5432/cassin}
