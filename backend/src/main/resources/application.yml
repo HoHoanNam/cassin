@@ -93,6 +93,15 @@ cassin:
     url: ${CLOUDINARY_URL:}
     # Thư mục chứa avatar trên Cloudinary. Mỗi người một ảnh: <folder>/user-<id>, upload mới ghi đè ảnh cũ.
     avatar-folder: ${CLOUDINARY_AVATAR_FOLDER:cassin/avatars}
+  # [THÊM] Gửi mã xác minh email (OTP) qua API của Brevo. BREVO_API_KEY trống = không gửi, chỉ in mã ra log
+  # (đủ để dev và test). Email gửi đi phải được xác minh là "Sender" trong Brevo trước.
+  mail:
+    brevo-api-key: ${BREVO_API_KEY:}
+    sender-email: ${MAIL_SENDER_EMAIL:no-reply@cassin.local}
+    sender-name: ${MAIL_SENDER_NAME:Cassin}
+  # [THÊM] Đăng nhập bằng Google. GOOGLE_CLIENT_ID trống = tắt (frontend ẩn nút).
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
   admin:
     # Mặc định chỉ dùng khi dev: máy mới chạy lên là có sẵn admin để đăng nhập.
     # Lúc deploy phải đặt ADMIN_EMAIL và ADMIN_PASSWORD, nếu không ai cũng biết mật khẩu admin.

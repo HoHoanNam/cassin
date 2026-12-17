@@ -12,6 +12,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.cassin.auth.JwtAuthenticationFilter;
 import com.cassin.auth.JwtProperties;
+import com.cassin.auth.google.GoogleProperties;
+import com.cassin.auth.verification.MailProperties;
 import com.cassin.auth.dto.RefreshTokenProperties;
 import com.cassin.auth.JwtService;
 
@@ -29,7 +31,9 @@ import lombok.RequiredArgsConstructor;
 // Bật việc đọc cassin.jwt.* trong application.yml vào record JwtProperties.
 // Thiếu dòng này thì Spring không tạo được JwtProperties → JwtService không khởi tạo được.
 // [SỬA] Thêm RefreshTokenProperties (cassin.refresh-token.*).
-@EnableConfigurationProperties({ JwtProperties.class, RefreshTokenProperties.class })
+// [SỬA] Thêm MailProperties (gửi mã OTP) và GoogleProperties (đăng nhập Google)
+@EnableConfigurationProperties({ JwtProperties.class, RefreshTokenProperties.class, MailProperties.class,
+    GoogleProperties.class })
 @RequiredArgsConstructor
 public class SecurityConfig {
   private final JwtService jwtService;

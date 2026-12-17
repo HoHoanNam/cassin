@@ -5,10 +5,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.cassin.auth.dto.AuthConfigResponse;
 import com.cassin.auth.dto.AuthTokens;
+import com.cassin.auth.dto.GoogleLoginRequest;
 import com.cassin.auth.dto.LoginRequest;
 import com.cassin.auth.dto.LoginResponse;
 import com.cassin.auth.dto.RegisterRequest;
+import com.cassin.auth.dto.ResendCodeRequest;
+import com.cassin.auth.dto.VerifyEmailRequest;
+import com.cassin.auth.google.GoogleProperties;
 import com.cassin.user.dto.UserResponse;
 
 import jakarta.validation.Valid;
@@ -27,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
   private final AuthService authService;
   private final RefreshCookie refreshCookie;
+  private final GoogleProperties googleProperties; // [THÊM]
 
   @PostMapping("/register")
   @ResponseStatus(HttpStatus.CREATED) // 201: đã tạo mới một tài nguyên
@@ -47,6 +53,35 @@ public class AuthController {
       @Valid @RequestBody LoginRequest request,
       @RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String userAgent) {
     return withRefreshCookie(authService.login(request, userAgent));
+  }
+
+  /** [THÊM] Nhập đúng mã OTP → xác minh email và đăng nhập luôn (giống /login: body + cookie refresh). */
+  @PostMapping("/verify-email")
+  public ResponseEntity<LoginResponse> verifyEmail(
+      @Valid @RequestBody VerifyEmailRequest request,
+      @RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String userAgent) {
+    return withRefreshCookie(authService.verifyEmail(request, userAgent));
+  }
+
+  /** [THÊM] Gửi lại mã. Luôn 204, kể cả email không tồn tại (không để lộ email nào đã đăng ký). */
+  @PostMapping("/resend-code")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void resendCode(@Valid @RequestBody ResendCodeRequest request) {
+    authService.resendCode(request.email());
+  }
+
+  /** [THÊM] Đăng nhập bằng Google: credential = ID token nút Google trả về. */
+  @PostMapping("/google")
+  public ResponseEntity<LoginResponse> google(
+      @Valid @RequestBody GoogleLoginRequest request,
+      @RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String userAgent) {
+    return withRefreshCookie(authService.loginWithGoogle(request.credential(), userAgent));
+  }
+
+  /** [THÊM] Cấu hình công khai cho trang đăng nhập (Client ID Google, null = chưa bật). */
+  @GetMapping("/config")
+  public AuthConfigResponse config() {
+    return new AuthConfigResponse(googleProperties.enabled() ? googleProperties.clientId() : null);
   }
 
   /**

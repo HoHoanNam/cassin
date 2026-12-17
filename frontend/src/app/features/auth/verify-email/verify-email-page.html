@@ -1,0 +1,51 @@
+<app-auth-layout word="confirm" phonetic="/kənˈfɜːm/" caption="Một bước nhỏ để chắc chắn email này là của bạn.">
+  <h1 class="page-title">Kiểm tra email của bạn</h1>
+  <p class="mt-2 text-ink-soft">
+    Cassin đã gửi mã 6 số tới <strong class="text-ink break-all">{{ normalizedEmail() }}</strong>.
+    Mã có hiệu lực trong 10 phút.
+  </p>
+
+  @if (error(); as message) {
+    <div class="form-alert form-alert-error mt-6" role="alert">
+      <app-icon name="alert" class="mt-px" />
+      <span>{{ message }}</span>
+    </div>
+  }
+
+  <form class="mt-8 flex flex-col gap-5" (submit)="$event.preventDefault(); submit()" novalidate>
+    <div class="field">
+      <label class="label" for="code">Mã xác minh</label>
+      <!-- 6 ô chỉ để hiển thị; người dùng gõ vào input trong suốt phủ lên trên -->
+      <div class="code" [class.is-focused]="focused()" [class.is-disabled]="submitting() || needsNewCode()" (click)="focusInput()">
+        @for (i of cells; track i) {
+          <span class="cell" [class.is-filled]="code().length > i" [class.is-active]="focused() && activeCell() === i" aria-hidden="true">
+            {{ code()[i] ?? '' }}
+          </span>
+        }
+        <input #codeInput id="code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code"
+          maxlength="6" pattern="[0-9]*" autofocus aria-describedby="code-hint"
+          [disabled]="submitting() || needsNewCode()" (input)="onInput($event)"
+          (focus)="focused.set(true)" (blur)="focused.set(false)" />
+      </div>
+      <p id="code-hint" class="field-hint">Không thấy email? Kiểm tra thư mục Spam hoặc Quảng cáo.</p>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="submitting() || code().length !== 6 || needsNewCode()">
+      {{ submitting() ? 'Đang xác minh...' : 'Xác minh và vào học' }}
+    </button>
+  </form>
+
+  <p class="resend mt-7 text-center text-ink-soft" aria-live="polite">
+    @if (canResend()) {
+      Chưa nhận được mã?
+      <button type="button" class="link-btn" (click)="resend()">Gửi lại mã</button>
+    } @else if (resending()) {
+      Đang gửi mã mới...
+    } @else {
+      Gửi lại mã sau <span class="tabular">{{ secondsLeft() }}</span> giây
+    }
+  </p>
+  <p class="mt-3 text-center text-ink-soft">
+    Nhập nhầm email? <a routerLink="/register" class="font-semibold">Đăng ký lại</a>
+  </p>
+</app-auth-layout>

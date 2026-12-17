@@ -4,16 +4,18 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiError, errorMessage } from '../../core/models/common.models';
+import { User } from '../../core/models/user.models';
 import { ToastService } from '../../core/ui/toast.service';
 import { Icon } from '../../shared/ui/icon/icon';
 import { AuthLayout } from './auth-layout/auth-layout';
+import { GoogleButton } from './google-button/google-button';
 
 /** Giới hạn khớp với RegisterRequest ở backend. */
 const PASSWORD_MIN = 8;
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, AuthLayout, Icon],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout, Icon, GoogleButton],
   templateUrl: './register-page.html',
   styleUrl: './auth-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +37,17 @@ export class RegisterPage {
   protected readonly serverError = signal<string | null>(null);
   protected readonly emailTaken = signal(false);
 
+  /** [THÊM] Google đã xác minh email sẵn nên vào học luôn, không cần mã. */
+  protected onGoogleSignedIn(user: User): void {
+    this.toast.success(`Chào ${user.displayName}, tài khoản đã sẵn sàng.`);
+    void this.router.navigateByUrl('/today');
+  }
+
+  /** [THÊM] */
+  protected onGoogleFailed(error: unknown): void {
+    this.serverError.set(errorMessage(error));
+  }
+
   protected submit(): void {
     this.serverError.set(null);
     this.emailTaken.set(false);
@@ -45,9 +58,9 @@ export class RegisterPage {
     this.submitting.set(true);
     const value = this.form.getRawValue();
     this.auth.register({ ...value, displayName: value.displayName.trim() }).subscribe({
+      // [SỬA] Đăng ký xong chưa đăng nhập: sang trang nhập mã 6 số vừa gửi qua email.
       next: (user) => {
-        this.toast.success(`Chào ${user.displayName}, tài khoản đã sẵn sàng.`);
-        void this.router.navigateByUrl('/today');
+        void this.router.navigate(['/verify-email'], { queryParams: { email: user.email } });
       },
       error: (error: unknown) => {
         this.submitting.set(false);

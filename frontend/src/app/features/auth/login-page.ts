@@ -6,10 +6,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ApiError, errorMessage } from '../../core/models/common.models';
 import { Icon } from '../../shared/ui/icon/icon';
 import { AuthLayout } from './auth-layout/auth-layout';
+import { GoogleButton } from './google-button/google-button';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, AuthLayout, Icon],
+  imports: [ReactiveFormsModule, RouterLink, AuthLayout, Icon, GoogleButton],
   templateUrl: './login-page.html',
   styleUrl: './auth-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,10 +41,16 @@ export class LoginPage {
       return;
     }
     this.submitting.set(true);
-    this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => void this.router.navigateByUrl(this.safeReturnUrl()),
+    const value = this.form.getRawValue();
+    this.auth.login(value).subscribe({
+      next: () => this.onSignedIn(),
       error: (error: unknown) => {
         this.submitting.set(false);
+        // [THÊM] Đúng mật khẩu nhưng chưa nhập mã lúc đăng ký: gửi mã mới rồi sang trang nhập mã.
+        if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
+          this.goVerify(value.email);
+          return;
+        }
         this.serverError.set(
           error instanceof ApiError && error.code === 'INVALID_CREDENTIALS'
             ? 'Email hoặc mật khẩu không đúng. Kiểm tra lại rồi thử lần nữa.'
@@ -51,6 +58,23 @@ export class LoginPage {
         );
       },
     });
+  }
+
+  /** [THÊM] Dùng chung cho đăng nhập mật khẩu và Google. */
+  protected onSignedIn(): void {
+    void this.router.navigateByUrl(this.safeReturnUrl());
+  }
+
+  /** [THÊM] */
+  protected onGoogleFailed(error: unknown): void {
+    this.serverError.set(errorMessage(error));
+  }
+
+  private goVerify(email: string): void {
+    const normalized = email.trim().toLowerCase();
+    // resend-code luôn 204; lỗi mạng cũng vẫn sang trang nhập mã (ở đó có nút gửi lại).
+    this.auth.resendCode(normalized).subscribe({ error: () => undefined });
+    void this.router.navigate(['/verify-email'], { queryParams: { email: normalized } });
   }
 
   /** Chỉ cho quay về đường dẫn NỘI BỘ ("/..."), chặn returnUrl=https://trang-la.com (open redirect). */

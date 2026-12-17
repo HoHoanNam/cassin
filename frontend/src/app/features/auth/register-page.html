@@ -1,6 +1,6 @@
 <app-auth-layout word="begin" phonetic="/bɪˈɡɪn/" caption="Mười từ đầu tiên chỉ mất năm phút. Bắt đầu thôi.">
   <h1 class="page-title">Tạo tài khoản</h1>
-  <p class="mt-2 text-ink-soft">Miễn phí, chỉ cần email. Bạn có thể học ngay sau khi đăng ký.</p>
+  <p class="mt-2 text-ink-soft">Miễn phí, chỉ cần email. Cassin sẽ gửi mã 6 số để xác minh email của bạn.</p>
 
   @if (serverError(); as message) {
     <div class="form-alert form-alert-error mt-6" role="alert">
@@ -8,6 +8,10 @@
       <span>{{ message }}</span>
     </div>
   }
+
+  <!-- [THÊM] Tự ẩn nếu máy chủ chưa bật Google -->
+  <app-google-button text="signup_with" (signedIn)="onGoogleSignedIn($event)" (failed)="onGoogleFailed($event)"
+    (busy)="submitting.set($event)" />
 
   <form class="mt-8 flex flex-col gap-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">

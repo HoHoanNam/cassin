@@ -7,7 +7,7 @@ import { quizLeaveGuard } from './features/quiz/quiz-leave.guard';
 /**
  * Sơ đồ trang. Mọi trang đều lazy load: code của trang chỉ tải khi người dùng mở trang đó.
  *
- *   Khách (chưa đăng nhập)        : /  /login  /register
+ *   Khách (chưa đăng nhập)        : /  /login  /register  /verify-email
  *   Khu vực học (có sidebar)      : /today /decks /decks/:deckId /library /scan /practice /mistakes /grammar /grammar/:topicId
  *                                   /quiz-history /quiz/:attemptId/result /account /reports /achievements
  *   Quản trị (chỉ ADMIN)          : /admin  /admin/decks(/:deckId)  /admin/grammar(/:topicId)  /admin/reports  /admin/passages
@@ -35,6 +35,14 @@ export const routes: Routes = [
     title: 'Tạo tài khoản | Cassin',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
+  },
+  // [THÊM] Nhập mã 6 số sau khi đăng ký: /verify-email?email=...
+  {
+    path: 'verify-email',
+    title: 'Xác minh email | Cassin',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/verify-email/verify-email-page').then((m) => m.VerifyEmailPage),
   },
 
   // ---------- Chế độ tập trung: toàn màn hình, chỉ có nút Thoát ----------

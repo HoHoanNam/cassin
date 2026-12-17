@@ -29,8 +29,18 @@ public class User {
   @Column(nullable = false, unique = true)
   private String email;
 
-  @Column(name = "password_hash", nullable = false)
+  // [SỬA] Được để trống: tài khoản tạo bằng Google không có mật khẩu (V19).
+  @Column(name = "password_hash")
   private String passwordHash;
+
+  // [THÊM] true khi chủ email đã chứng minh hộp thư là của mình (mã OTP, hoặc Google xác nhận).
+  // Mặc định true: admin và tài khoản tạo trong code đã tin cậy. Đăng ký qua form dùng pendingRegistration().
+  @Column(name = "email_verified", nullable = false)
+  private boolean emailVerified = true;
+
+  // [THÊM] Mã định danh tài khoản Google (claim "sub"). null = chưa liên kết Google.
+  @Column(name = "google_sub", unique = true)
+  private String googleSub;
 
   // [SỬA] Thêm length = 100 cho khớp VARCHAR(100) trong V1 (mặc định của JPA là
   // 255).
@@ -94,6 +104,62 @@ public class User {
     this.email = normalizeEmail(email);
     this.passwordHash = requireText(passwordHash, "Mật khẩu");
     this.displayName = requireText(displayName, "Tên hiển thị");
+  }
+
+  /** [THÊM] Đăng ký qua form: có mật khẩu, CHƯA xác minh email (phải nhập mã OTP mới đăng nhập được). */
+  public static User pendingRegistration(String email, String passwordHash, String displayName) {
+    User user = new User(email, passwordHash, displayName);
+    user.emailVerified = false;
+    return user;
+  }
+
+  /** [THÊM] Tạo bằng Google: không mật khẩu, email đã được Google xác nhận. */
+  public static User fromGoogle(String email, String displayName, String googleSub) {
+    User user = new User();
+    user.email = normalizeEmail(email);
+    user.displayName = requireText(displayName, "Tên hiển thị");
+    user.googleSub = requireText(googleSub, "Google ID");
+    user.emailVerified = true;
+    return user;
+  }
+
+  /** [THÊM] Có mật khẩu để đăng nhập bằng email không (tài khoản chỉ dùng Google thì không). */
+  public boolean hasPassword() {
+    return passwordHash != null;
+  }
+
+  public void markEmailVerified() {
+    this.emailVerified = true;
+    this.updatedAt = Instant.now();
+  }
+
+  /**
+   * [THÊM] Người đăng ký lại một email CHƯA xác minh (vd lần trước chưa nhập mã): thay mật khẩu và tên
+   * bằng lần đăng ký mới. Chỉ người đọc được hộp thư mới nhập được mã, nên ai đăng ký sau cũng không chiếm được.
+   */
+  public void replacePendingRegistration(String passwordHash, String displayName) {
+    if (emailVerified) {
+      throw new IllegalStateException("Tài khoản đã xác minh, không thay thông tin đăng ký được");
+    }
+    this.passwordHash = requireText(passwordHash, "Mật khẩu");
+    this.displayName = requireText(displayName, "Tên hiển thị");
+    this.updatedAt = Instant.now();
+  }
+
+  /**
+   * [THÊM] Gắn tài khoản Google vào người dùng này (Google đã xác nhận cùng email).
+   *
+   * Email CHƯA xác minh → mật khẩu đang có do một người chưa chứng minh được hộp thư đặt ra
+   * (có thể là kẻ đăng ký trước bằng email của người khác): xóa mật khẩu đó, chủ thật dùng Google.
+   * Email ĐÃ xác minh → giữ nguyên mật khẩu, người dùng đăng nhập được bằng cả hai cách.
+   */
+  public void linkGoogle(String googleSub) {
+    this.googleSub = requireText(googleSub, "Google ID");
+    if (!emailVerified) {
+      this.passwordHash = null;
+      this.emailVerified = true;
+    }
+    this.updatedAt = Instant.now();
   }
 
   @PreUpdate
