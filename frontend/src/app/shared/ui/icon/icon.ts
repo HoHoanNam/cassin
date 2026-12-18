@@ -12,7 +12,8 @@ export type IconName =
   | 'volume' | 'sun' // [THÊM] phát âm, từ của ngày
   | 'moon' // [THÊM] nút đổi sang giao diện tối
   | 'chat' | 'send' | 'inbox' // [THÊM] chat tư vấn
-  | 'sidebar'; // [THÊM] nút đóng / mở sidebar
+  | 'sidebar' // [THÊM] nút đóng / mở sidebar
+  | 'headphones' | 'play' | 'pause' | 'replay'; // [THÊM] luyện nghe
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.

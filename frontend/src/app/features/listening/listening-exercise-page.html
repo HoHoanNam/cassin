@@ -1,0 +1,151 @@
+<div class="notebook flex min-h-dvh flex-col">
+  <header class="topbar">
+    <div class="mx-auto flex w-full max-w-[880px] items-center gap-4 px-4 py-3 sm:px-6">
+      <a routerLink="/listening" class="btn btn-ghost -ml-2 gap-1.5 px-2 text-ink">
+        <app-icon name="close" [strokeWidth]="2" /> Thoát
+      </a>
+      @if (view(); as v) {
+        <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ v.title }}</span>
+        @if (!result()) {
+          <span class="whitespace-nowrap text-[13px] text-ink-soft">Đã làm {{ answeredCount() }}/{{ questions().length }}</span>
+        }
+      }
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-[880px] flex-1 px-4 pb-16 pt-6 sm:px-6">
+    @if (view(); as v) {
+      <section class="card p-5 sm:p-7" aria-labelledby="exercise-title">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <app-level-badge [level]="v.level" />
+          <span class="chip">{{ kindLabel[v.kind] }}</span>
+          @if (v.topic) { <span class="chip">{{ v.topic }}</span> }
+          <span class="text-[13px] text-ink-soft">{{ formatSeconds(v.durationSeconds) }} · {{ v.questions.length }} câu hỏi</span>
+        </div>
+        <h1 id="exercise-title" class="page-title mt-3">{{ v.title }}</h1>
+        <app-audio-player class="mt-5 block" [src]="v.audioUrl" [durationHint]="v.durationSeconds" />
+        @if (!result()) {
+          <p class="m-0 mt-3 text-[13px] text-ink-soft">
+            Mẹo: đọc câu hỏi trước khi nghe để biết cần chú ý thông tin gì. Nghe lại bao nhiêu lần cũng được.
+          </p>
+        }
+      </section>
+
+      @if (result(); as r) {
+        <!-- ─────────── Kết quả ─────────── -->
+        <section class="card mt-5 flex flex-wrap items-center justify-between gap-6 p-5 sm:p-7" aria-live="polite">
+          <div class="min-w-0 flex-[1_1_260px]">
+            <p class="hand m-0 text-2xl text-danger">{{ remark() }}</p>
+            <p class="mb-0 mt-1 text-ink-soft">
+              Đúng {{ r.score }} / {{ r.total }} câu
+              @if (r.bestScore !== null && r.bestScore > r.score) { · điểm cao nhất của bạn {{ r.bestScore }}/{{ r.total }} }
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2.5">
+              @if (r.nextId) {
+                <button type="button" class="btn btn-primary" (click)="next()">
+                  Bài tiếp theo <app-icon name="chevron-right" [size]="18" />
+                </button>
+              }
+              <button type="button" class="btn btn-secondary" (click)="retry()">
+                <app-icon name="replay" [size]="16" /> Làm lại
+              </button>
+              <a class="btn btn-ghost" routerLink="/listening">Danh sách bài nghe</a>
+            </div>
+          </div>
+          <app-score-stamp [score]="r.score" [total]="r.total" size="lg" />
+        </section>
+
+        <ol class="m-0 mt-5 flex list-none flex-col gap-4 p-0" aria-label="Đáp án">
+          @for (q of r.questions; track q.id) {
+            <li class="card p-5" [class.is-focused]="focused() === q.position">
+              <div class="flex items-start gap-3">
+                <span class="mark" [class.mark-ok]="q.correct" [attr.aria-label]="q.correct ? 'Đúng' : 'Sai'">
+                  <app-icon [name]="q.correct ? 'check' : 'close'" [size]="16" [strokeWidth]="2.4" />
+                </span>
+                <p class="m-0 min-w-0 flex-1 font-semibold">Câu {{ q.position + 1 }}. {{ q.prompt }}</p>
+              </div>
+              <dl class="answers">
+                <dt>Bạn trả lời</dt>
+                <dd [class.wrong]="!q.correct">
+                  @if (yourAnswer(q); as mine) { {{ mine }} } @else { <span class="text-ink-soft">(bỏ trống)</span> }
+                </dd>
+                @if (!q.correct) {
+                  <dt>Đáp án đúng</dt>
+                  <dd class="font-semibold">{{ correctAnswer(q) }}</dd>
+                }
+                @if (q.instruction) {
+                  <dt>Yêu cầu</dt>
+                  <dd class="text-[13px]">{{ q.instruction }}</dd>
+                }
+              </dl>
+              @if (q.rejectedReason) {
+                <p class="reject"><app-icon name="alert" [size]="15" /> {{ rejectedLabel[q.rejectedReason] }}, nên câu này bị tính sai.</p>
+              }
+              <p class="hand explain" [class.text-danger]="!q.correct">{{ q.correct ? 'Đúng.' : 'Sai.' }} {{ q.explanation }}</p>
+              <button type="button" class="btn btn-secondary btn-sm indent" [attr.aria-pressed]="focused() === q.position" (click)="focus(q.position)">
+                <app-icon name="eye" [size]="16" /> {{ focused() === q.position ? 'Bỏ chọn' : 'Xem trong kịch bản' }}
+              </button>
+            </li>
+          }
+        </ol>
+
+        <section id="transcript" class="card mt-5 p-5 sm:p-7" aria-labelledby="transcript-heading">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="transcript-heading" class="section-title">Kịch bản</h2>
+            <span class="text-[13px] text-ink-soft">
+              @if (focused() === null) {
+                <span class="evidence-swatch">câu chứa đáp án</span> của mọi câu hỏi
+              } @else {
+                Đang soi câu {{ focused()! + 1 }} ·
+                <button type="button" class="link-btn" (click)="focused.set(null)">hiện tất cả</button>
+              }
+            </span>
+          </div>
+          <div class="script mt-4">
+            @for (line of transcript(); track $index) {
+              <p class="line" [class.same]="line.sameAsPrevious">
+                <span class="speaker">{{ line.sameAsPrevious ? '' : line.speaker }}</span>
+                <span class="text">
+                  @for (s of line.segments; track $index) {
+                    @if (s.questions.length) {
+                      <mark class="evidence" [title]="'Bằng chứng câu ' + s.questions.join(', ')">{{ s.text }}<sup>{{ s.questions.join(',') }}</sup></mark>
+                    } @else {{{ s.text }}}
+                  }
+                </span>
+              </p>
+            }
+          </div>
+        </section>
+      } @else {
+        <!-- ─────────── Đang làm ─────────── -->
+        <ol class="m-0 mt-5 flex list-none flex-col gap-4 p-0" aria-label="Câu hỏi">
+          @for (q of questions(); track q.id) {
+            <li class="card p-5">
+              <app-listening-question [question]="q" [answer]="answerOf(q.id)" (answerChange)="setAnswer(q.id, $event)" />
+            </li>
+          }
+        </ol>
+        <button type="button" class="btn btn-primary btn-lg mt-6 w-full" [disabled]="submitting()" (click)="requestSubmit()">
+          {{ submitting() ? 'Đang nộp bài...' : 'Nộp bài' }}
+        </button>
+      }
+    } @else if (notFound()) {
+      <div class="card">
+        <app-empty-state icon="headphones" title="Không mở được bài nghe này" description="Bài nghe không tồn tại hoặc đã được ẩn.">
+          <a routerLink="/listening" class="btn btn-primary">Về danh sách bài nghe</a>
+        </app-empty-state>
+      </div>
+    } @else if (exercise.error()) {
+      <div class="card"><app-error-state title="Không tải được bài nghe" (retry)="exercise.reload()" /></div>
+    } @else {
+      <div class="card flex flex-col items-center gap-3 p-10 text-center" aria-busy="true">
+        <p class="hand m-0 text-2xl">Đang mở bài nghe...</p>
+      </div>
+    }
+  </main>
+</div>
+
+<app-confirm-dialog [open]="confirmSubmit()" title="Nộp bài khi chưa làm hết?"
+  [message]="'Còn ' + unanswered() + ' câu chưa trả lời. Câu bỏ trống được tính là sai.'"
+  confirmLabel="Nộp bài" cancelLabel="Làm tiếp" [danger]="false" [busy]="submitting()"
+  (cancelled)="confirmSubmit.set(false)" (confirmed)="submit()" />

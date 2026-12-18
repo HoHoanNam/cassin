@@ -21,3 +21,9 @@ frontend/.angular/
 
 # Dataset nap bang scripts/load-dataset.mjs (khong push)
 /dataset/
+
+# Audio bai nghe khi chua cau hinh Cloudinary (LocalAudioStorage)
+backend/data/
+data/listening-audio/
+target/
+__pycache__/

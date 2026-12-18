@@ -63,6 +63,8 @@ public class SecurityConfig {
             // [THÊM] Handshake mở WebSocket chat: trình duyệt không gắn được header Authorization vào đây,
             // nên mở cửa ở tầng HTTP; token được kiểm ở khung STOMP CONNECT (StompAuthInterceptor).
             .requestMatchers("/ws", "/ws/**").permitAll()
+            // [THÊM] File audio bài nghe khi lưu trên ổ đĩa (LocalAudioStorage): thẻ <audio> không gắn được token.
+            .requestMatchers("/media/listening/**").permitAll()
             // Chỉ ADMIN (authority "ROLE_ADMIN" do JwtAuthenticationFilter gắn vào).
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             // Mọi API còn lại: phải đăng nhập.
