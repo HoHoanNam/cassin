@@ -4,15 +4,19 @@
 
 **Ghi từ vựng như ghi vở, nhớ lâu như thuộc bài.**
 
-Web app học tiếng Anh: ôn từ vựng bằng flashcard theo hộp Leitner, nạp từ bằng tay, bằng file CSV hoặc quét thẳng từ một đoạn văn, và luyện ngữ pháp bằng trắc nghiệm.
+Web app học tiếng Anh: ôn từ vựng bằng flashcard theo hộp Leitner, nạp từ bằng tay, bằng file CSV hoặc quét thẳng từ một đoạn văn; luyện ngữ pháp, đọc hiểu kiểu IELTS và luyện tập theo lỗi sai. Có giao diện sáng / tối và chat tư vấn trực tiếp với đội Cassin.
 
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-4-FF6600?logo=rabbitmq&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket-STOMP-010101?logo=socketdotio&logoColor=white)
 
-![Trang chủ Cassin](docs/images/01-landing.png)
+| Giao diện sáng: trang vở ô li | Giao diện tối: thành phố về đêm |
+|---|---|
+| ![Trang chủ Cassin, giao diện sáng](docs/images/01-landing.png) | ![Trang chủ Cassin, giao diện tối](docs/images/11-dark-landing.png) |
 
 </div>
 
@@ -38,25 +42,33 @@ Cassin giải quyết cả hai:
 - **Nạp từ nhanh**: gõ tay một từ nhiều nghĩa, nhập hàng loạt từ file CSV, hoặc dán một đoạn tiếng Anh để hệ thống tự tìm những từ bạn chưa học.
 - **Ôn đúng lúc sắp quên**: mỗi nghĩa của một từ là một thẻ, nằm trong một trong 5 hộp Leitner. Nhớ thì lên hộp, khoảng cách ôn giãn dần 1 → 2 → 4 → 7 → 15 ngày; quên thì về hộp 1.
 
+Quanh việc ôn từ là các phần giúp học đều và lâu: luyện điền từ / xếp câu từ chính kho từ của bạn, sổ lỗi sai, ngữ pháp theo trình độ CEFR, bài đọc hiểu dạng IELTS, huy hiệu thành tích, và nút **Liên hệ** để hỏi thẳng đội Cassin.
+
 ## Tính năng
 
 | Nhóm | Tính năng |
 |---|---|
-| **Tài khoản** | Đăng ký, đăng nhập bằng JWT; sửa hồ sơ, đổi mật khẩu; phân quyền người học / quản trị |
-| **Sổ từ & bộ từ** | Một từ nhiều nghĩa (loại từ, nghĩa, tối đa 5 câu ví dụ); bộ từ là nhãn chủ đề, một từ nằm được trong nhiều bộ; bộ có sẵn của hệ thống và bộ cá nhân |
+| **Tài khoản** | Đăng ký có **mã OTP 6 số qua email** (hết hạn 10 phút); **đăng nhập bằng Google** (liên kết theo email, giữ nguyên dữ liệu); access token JWT ngắn hạn + refresh token xoay vòng trong cookie HttpOnly; danh sách **thiết bị đang đăng nhập**, đăng xuất từng thiết bị; sửa hồ sơ, ảnh đại diện (Cloudinary), đổi mật khẩu |
+| **Sổ từ & bộ từ** | Một từ nhiều nghĩa (loại từ, nghĩa, tối đa 5 câu ví dụ); bộ từ là nhãn chủ đề, một từ nằm được trong nhiều bộ; bộ có sẵn của hệ thống và bộ cá nhân; **Từ của ngày** có phát âm |
 | **Nhập CSV** | Xem trước trước khi nhập, báo **mọi** lỗi kèm số dòng và cột, nhập theo kiểu tất cả hoặc không gì cả, bỏ qua từ đã có |
 | **Quét đoạn văn** | Dán đoạn tiếng Anh → tìm từ chưa học, đưa về dạng gốc (*running, ran* → *run*), nhận cả thành ngữ / cụm động từ (*gave up* → *give up*), cắt sẵn câu ví dụ từ đoạn văn |
 | **Thư viện** | Duyệt kho từ hệ thống, thêm vào bộ của mình bằng một chạm |
 | **Ôn thẻ Leitner** | Hàng đợi thẻ đến hạn + thẻ mới, phím tắt, biểu đồ 5 hộp, chuỗi ngày học liên tiếp |
+| **Luyện tập** | **Điền từ** và **Xếp câu** từ câu ví dụ trong kho từ của bạn; **Sổ lỗi sai** gom lại câu làm sai để luyện lại |
 | **Ngữ pháp** | Chủ đề theo trình độ CEFR, lý thuyết, bài trắc nghiệm, lịch sử làm bài |
-| **Quản trị** | Thống kê tổng quan, quản lý bộ từ hệ thống, chủ đề ngữ pháp và câu hỏi |
-| **Huy hiệu** *(frontend, chạy mock)* | 10 huy hiệu 3 cấp Đồng / Bạc / Vàng + 5 huy hiệu đặc biệt, popup mở khóa / lên cấp, trang Thành tích ([thiết kế](docs/badges/README.md)) |
+| **Đọc hiểu** | Bài đọc A1 → C2, câu hỏi dạng IELTS: trắc nghiệm, True / False / Not Given, điền từ; gợi ý từng câu, xem kết quả và giải thích |
+| **Huy hiệu** | 10 huy hiệu 3 cấp Đồng / Bạc / Vàng + 5 huy hiệu đặc biệt; xét qua hàng đợi RabbitMQ; popup mở khóa / lên cấp, trang Thành tích ([thiết kế](docs/badges/README.md)) |
+| **Báo lỗi nội dung** | Học viên báo nghĩa / câu ví dụ sai; admin duyệt, sửa, phản hồi |
+| **Chat tư vấn** | Nút **Liên hệ** nổi góc dưới phải; nhắn tin realtime với đội admin qua WebSocket: số tin chưa đọc, "đang soạn tin...", "Đã xem", admin trực tuyến ([thiết kế](docs/support-chat.md)) |
+| **Giao diện sáng / tối** | Sáng: trang vở ô li có lề đỏ. Tối: thành phố về đêm với trăng, sao, đèn đường. Mặc định theo cài đặt của máy, bấm đổi thì nhớ lựa chọn; đổi bằng **hiệu ứng loang tròn** từ chỗ bấm; không nháy sáng khi tải trang |
+| **Quản trị** | Thống kê tổng quan, quản lý bộ từ hệ thống, chủ đề ngữ pháp và câu hỏi, bài đọc (soạn, xuất bản, lưu trữ), duyệt báo lỗi, **Hộp thư** trả lời học viên |
+| **Giao diện** | Responsive: sidebar trên máy tính, thanh điều hướng dưới đáy trên điện thoại; hỗ trợ bàn phím và trình đọc màn hình; tôn trọng *prefers-reduced-motion* |
 
 ## Ảnh demo
 
 ### 1. Đăng ký và trang Hôm nay
 
-Đăng ký xong là vào thẳng trang **Hôm nay**: số thẻ cần ôn, phân bố thẻ trong 5 hộp, chuỗi ngày học và các bộ từ.
+Đăng ký xong nhập mã 6 số gửi qua email (hoặc bấm **Đăng nhập bằng Google**) là vào trang **Hôm nay**: số thẻ cần ôn, phân bố thẻ trong 5 hộp, chuỗi ngày học, từ của ngày và các bộ từ.
 
 | Đăng ký | Hôm nay |
 |---|---|
@@ -92,55 +104,103 @@ Mặt trước là từ và phiên âm, mặt sau là nghĩa, câu ví dụ và 
 |---|---|
 | ![Mặt trước thẻ](docs/images/09-review-front.png) | ![Mặt sau thẻ](docs/images/10-review-back.png) |
 
+### 6. Giao diện tối
+
+Bấm **Giao diện tối** ở sidebar: màn hình loang tròn từ chỗ bấm sang nền thành phố về đêm. Mọi màu đều là biến CSS (`--surface`, `--ink`, `--brand`...) khai báo hai bộ cho `[data-theme='dark']`, nên component không viết cứng mã màu nào.
+
+| Hôm nay | Đọc hiểu |
+|---|---|
+| ![Trang Hôm nay, giao diện tối](docs/images/12-dark-today.png) | ![Danh sách bài đọc, giao diện tối](docs/images/15-reading.png) |
+
+### 7. Chat tư vấn realtime
+
+Học viên bấm **Liên hệ** ở góc dưới phải để nhắn với đội Cassin. Admin trả lời trong **Quản trị → Hộp thư**; tin đến tức thì qua WebSocket, kèm "đang soạn tin...", "Đã xem" và trạng thái trực tuyến.
+
+| Học viên (đang thấy admin soạn tin) | Admin: Hộp thư |
+|---|---|
+| ![Khung chat của học viên](docs/images/13-support-chat.png) | ![Hộp thư của admin](docs/images/14-admin-inbox.png) |
+
 ## Công nghệ
 
 | Phần | Công nghệ |
 |---|---|
-| **Backend** | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security, AMQP), JJWT 0.13, Apache Commons CSV, Lombok |
+| **Backend** | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security, AMQP, WebSocket), JJWT 0.13, Apache Commons CSV, Lombok |
+| **Realtime** | WebSocket + STOMP (simple broker của Spring) cho chat tư vấn; client `@stomp/stompjs` ([chi tiết](docs/support-chat.md)) |
 | **Message broker** | RabbitMQ 4 (Docker): hàng đợi sự kiện huy hiệu, retry + dead-letter ([chi tiết](backend/docs/rabbitmq.md)) |
-| **Database** | PostgreSQL, Flyway (13 migration), Hibernate `ddl-auto: validate` |
-| **Frontend** | Angular 22 (standalone component, signals, `rxResource`, OnPush), Tailwind CSS 4 + SCSS, TypeScript 6 |
-| **Test** | JUnit 5, Mockito, AssertJ (backend); Vitest (frontend) |
+| **Database** | PostgreSQL 16, Flyway (20 migration), Hibernate `ddl-auto: validate`, optimistic locking |
+| **Dịch vụ ngoài** | Google Identity Services (đăng nhập Google), Brevo (email mã OTP), Cloudinary (ảnh đại diện). Cả ba đều tùy chọn: để trống cấu hình thì tính năng đó tự tắt |
+| **Frontend** | Angular 22 (standalone component, signals, `rxResource`, OnPush), Tailwind CSS 4 + SCSS, TypeScript 6, View Transitions API (hiệu ứng đổi theme) |
+| **Test** | JUnit 5, Mockito, AssertJ, Testcontainers (backend); Vitest (frontend) |
 
 ## Kiến trúc
 
+### Tổng thể
+
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph FE["Frontend — Angular :4200"]
-        P[Trang / component] --> A["*Api (abstract)"]
-        A -->|npm start| H[Http*Api]
-        A -->|npm run start:mock| M["Mock*Api<br/>(localStorage)"]
+        direction LR
+        P[Trang / component] --> ST["Store (signals)"]
+        ST --> API["Http*Api<br/>(Mock*Api khi chạy mock)"]
+        ST --> WS["ChatSocket<br/>(STOMP)"]
     end
-    H -->|"/api/** + Bearer JWT<br/>(proxy.conf.json)"| F
     subgraph BE["Backend — Spring Boot :8080"]
-        F[JwtAuthenticationFilter] --> SC[SecurityConfig]
-        SC --> C[Controller] --> S[Service] --> E["Entity<br/>(luật nghiệp vụ)"]
+        direction LR
+        JF[JwtAuthenticationFilter] --> C[Controller] --> S[Service]
+        SA[StompAuthInterceptor] --> SC[ChatSocketController] --> S
+        S --> E["Entity<br/>(luật nghiệp vụ)"]
         S --> R[Repository]
+        S -. đẩy tin realtime .-> BR["Simple broker<br/>(/user/queue · /topic)"]
     end
+    API -- "REST /api/** + Bearer JWT" --> JF
+    WS <-- "WebSocket /ws (2 chiều) · CONNECT + JWT" --> SA
     R --> DB[(PostgreSQL)]
-    FW[Flyway] -.migration.-> DB
+    S -. sự kiện huy hiệu .-> MQ[[RabbitMQ]] --> BW[Badge worker] --> DB
+    S --> EXT["Google · Brevo · Cloudinary"]
 ```
 
-- **Backend chia theo tính năng** (`auth`, `user`, `vocab`, `scan`, `grammar`, `quiz`, `practice`, `report`, `admin`, `common`), mỗi package tự có controller, service, repository, entity, DTO.
-- **Luật nghiệp vụ nằm trong entity** (`Word.replaceSenses`, `CardProgress.review`...), service chỉ điều phối và đổi lỗi sang mã HTTP. Test luật không cần Spring hay database.
-- **Mọi lỗi trả cùng một dạng** `{ code, message, fieldErrors }`; FE đọc `code` để hiện lỗi đúng ô nhập.
-- **Frontend có chế độ mock**: cùng hợp đồng API, cùng luật và mã lỗi với backend, chạy được giao diện mà không cần backend.
+| Đường đi | Dùng cho | Xác thực |
+|---|---|---|
+| **REST** `/api/**` | Hầu hết thao tác: đọc / ghi dữ liệu, tải lịch sử chat | `Authorization: Bearer <access token>` (15 phút); hết hạn thì gọi `/api/auth/refresh` bằng cookie HttpOnly |
+| **WebSocket** `/ws` (STOMP) | Chat: gửi tin, "đang soạn", đã đọc, trạng thái admin | Access token trong khung `CONNECT`; mỗi `SUBSCRIBE` kiểm theo danh sách trắng |
+| **RabbitMQ** | Xét huy hiệu sau khi ôn thẻ / làm bài, không làm chậm request | Nội bộ backend |
+
+### Nguyên tắc
+
+- **Backend chia theo tính năng**: `auth`, `user`, `vocab`, `scan`, `grammar`, `quiz`, `practice`, `passage` (đọc hiểu), `report`, `badge`, `chat`, `admin`, `common`. Mỗi package tự có controller, service, repository, entity, DTO.
+- **Luật nghiệp vụ nằm trong entity** (`Word.replaceSenses`, `CardProgress.review`, `ChatConversation.markRead`...), service chỉ điều phối và đổi lỗi sang mã HTTP. Test luật không cần Spring hay database.
+- **Mọi lỗi trả cùng một dạng** `{ code, message, fieldErrors }` (cả REST lẫn WebSocket); FE đọc `code` để hiện lỗi đúng chỗ.
+- **Frontend dùng signals**: mỗi vùng dữ liệu có một store (`AuthStore`, `ChatStore`, `AdminInboxStore`...), component chỉ đọc signal và gọi hàm.
+- **Theme bằng biến CSS**: hai bộ màu cho `:root` và `[data-theme='dark']`; `index.html` đặt theme trước khi Angular chạy để không nháy sáng.
+- **Chế độ mock**: cùng hợp đồng API, cùng luật và mã lỗi với backend, chạy được giao diện mà không cần backend (trừ chat, vì không có máy chủ WebSocket).
+
+### Thư mục
 
 ```
 cassin/
 ├── backend/
 │   ├── docs/                         Tài liệu kỹ thuật từng luồng
-│   ├── src/main/java/com/cassin/     auth · user · vocab · scan · grammar · quiz · practice · report · admin · common
+│   ├── src/main/java/com/cassin/     auth · user · vocab · scan · grammar · quiz · practice · passage
+│   │                                 report · badge · chat · admin · common
 │   ├── src/main/resources/
 │   │   ├── application.yml
-│   │   └── db/migration/             V1 → V13 (Flyway)
-│   └── src/test/java/com/cassin/
+│   │   └── db/migration/             V1 → V20 (Flyway)
+│   ├── src/test/java/com/cassin/     unit test + *IT (PostgreSQL thật, WebSocket thật)
+│   └── .env.example                  Mẫu biến môi trường cho máy dev
 ├── frontend/
-│   └── src/app/                      core (api, mock, auth, models) · shared/ui · layout · features
-└── docs/
-    ├── local-dev.md                  Khởi động / tắt dự án, xử lý sự cố
-    ├── images/                       Ảnh trong README
-    └── badges/                       Design pattern huy hiệu + trang xem trước (badge-gallery.html)
+│   └── src/app/
+│       ├── core/                     api · auth · chat · theme · mock · models · state
+│       ├── shared/                   ui (icon, logo, empty-state...) · chat (thread, composer)
+│       ├── layout/                   app-shell · sidebar · bottom-nav · chat-widget
+│       └── features/                 today · review · decks · library · scan · practice · grammar
+│                                     reading · badges · account · admin · auth · landing
+├── docs/
+│   ├── local-dev.md                  Khởi động / tắt dự án, xử lý sự cố
+│   ├── google-login-otp.md           Đăng nhập Google + mã OTP: luồng, cấu hình
+│   ├── support-chat.md               Chat tư vấn: WebSocket, STOMP, xác thực, deploy
+│   ├── images/                       Ảnh trong README
+│   └── badges/                       Design pattern huy hiệu + trang xem trước
+└── docker-compose.yml                RabbitMQ
 ```
 
 ## Chạy dự án
@@ -164,7 +224,7 @@ Mở http://localhost:4200, đăng nhập bằng tài khoản mẫu:
 | Học viên | `nam@gmail.com` | `12345678` |
 | Quản trị | `admin@cassin.local` | `admin-dev-123` |
 
-Dữ liệu mock lưu trong `localStorage` của trình duyệt. Muốn làm lại từ đầu: menu tài khoản → **Đặt lại dữ liệu mẫu**.
+Dữ liệu mock lưu trong `localStorage` của trình duyệt. Muốn làm lại từ đầu: menu tài khoản → **Đặt lại dữ liệu mẫu**. Ở chế độ này không có đăng nhập Google, mã xác minh khi đăng ký luôn là `123456`, và nút chat bị ẩn.
 
 ### Chạy đầy đủ (backend + database)
 
@@ -213,6 +273,11 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `RABBIT_ENABLED` | `true` | `false`: xét huy hiệu bằng `@Async`, không cần RabbitMQ |
 | `RABBIT_HOST` / `RABBIT_PORT` | `localhost` / `5672` | Địa chỉ RabbitMQ |
 | `RABBIT_USERNAME` / `RABBIT_PASSWORD` | `cassin` / `cassin` | Tài khoản RabbitMQ (khớp `docker-compose.yml`) |
+| `GOOGLE_CLIENT_ID` | trống | Client ID loại *Web application* của Google. Để trống thì ẩn nút **Đăng nhập bằng Google** ([hướng dẫn](docs/google-login-otp.md)) |
+| `BREVO_API_KEY` | trống | API key Brevo để gửi mã OTP qua email. Để trống thì mã chỉ in ra log backend |
+| `MAIL_SENDER_EMAIL` / `MAIL_SENDER_NAME` | `no-reply@cassin.local` / `Cassin` | Người gửi email (phải là địa chỉ đã xác minh trong Brevo) |
+| `CHAT_ALLOWED_ORIGINS` | `http://localhost:4200` | Trang web được mở WebSocket chat, phân tách bằng dấu phẩy. **Đặt domain thật khi deploy** |
+| `REFRESH_COOKIE_SECURE` | `false` | `true` khi chạy HTTPS (cookie refresh token chỉ gửi qua HTTPS) |
 
 Chạy lần đầu là có sẵn admin `admin@cassin.local` / `admin-dev-123`. Muốn dùng tài khoản khác thì đặt biến môi trường, ví dụ trên Windows (PowerShell):
 
@@ -230,7 +295,9 @@ npm install
 npm start
 ```
 
-Mở http://localhost:4200. `ng serve` chuyển mọi request `/api/*` sang `http://localhost:8080` (xem `frontend/proxy.conf.json`), nên không cần cấu hình CORS. Tài khoản học viên thì tự đăng ký.
+Mở http://localhost:4200. `ng serve` chuyển mọi request `/api/*` và kết nối WebSocket `/ws` sang `http://localhost:8080` (xem `frontend/proxy.conf.json`), nên không cần cấu hình CORS. Tài khoản học viên thì tự đăng ký: chưa cấu hình Brevo thì mã xác minh in trong log backend (dòng `Mã xác minh ...`).
+
+Muốn thử chat: đăng nhập học viên ở một trình duyệt, admin ở cửa sổ ẩn danh, rồi nhắn qua lại.
 
 #### File mẫu để thử
 
@@ -242,20 +309,23 @@ Mở http://localhost:4200. `ng serve` chuyển mọi request `/api/*` sang `htt
 ## Chạy test
 
 ```bash
-cd backend && mvn test      # JUnit 5 + Mockito: luật entity, service, xử lý lỗi
+cd backend && mvn test      # unit test: luật entity, service, xử lý lỗi
+cd backend && mvn verify    # + integration test (*IT): PostgreSQL thật qua Testcontainers, WebSocket thật
 cd frontend && npm test     # Vitest
 ```
 
-Backend có test cho từng module: `vocab` (Leitner, từ nhiều nghĩa, nhập CSV, đánh dấu `[ ]`), `scan` (tách câu, đưa về dạng gốc, quét), `grammar`, `quiz`, `practice`, `report`, `common`.
+- **Unit test** cho từng module: `vocab` (Leitner, từ nhiều nghĩa, nhập CSV, đánh dấu `[ ]`), `scan`, `grammar`, `quiz`, `practice`, `passage`, `report`, `badge`, `auth` (OTP, token Google), `chat` (đã đọc, trạng thái online, quyền subscribe).
+- **Integration test** chạy cả app với PostgreSQL thật: đăng ký → OTP → đăng nhập, refresh token, liên kết Google, huy hiệu qua RabbitMQ, và **chat qua kết nối WebSocket thật** (STOMP client nối vào máy chủ chạy trên cổng ngẫu nhiên).
 
 ## API
 
-Mọi endpoint (trừ `/api/auth/**`) cần header `Authorization: Bearer <token>`; `/api/admin/**` cần vai trò `ADMIN`.
+Mọi endpoint (trừ đăng ký / đăng nhập trong `/api/auth/**`) cần header `Authorization: Bearer <token>`; `/api/admin/**` cần vai trò `ADMIN`.
 
 | Nhóm | Endpoint chính |
 |---|---|
-| Xác thực | `POST /api/auth/register`, `POST /api/auth/login` |
-| Tài khoản | `GET/PUT /api/me`, `PUT /api/me/password` |
+| Xác thực | `POST /api/auth/register`, `/verify-email`, `/resend-code`, `/login`, `/google`, `/refresh`, `/logout`; `GET /api/auth/config` |
+| Thiết bị đăng nhập | `GET /api/auth/sessions`, `DELETE /api/auth/sessions/{familyId}`, `DELETE /api/auth/sessions` |
+| Tài khoản | `GET/PUT /api/me`, `PUT /api/me/password`, `POST/DELETE /api/me/avatar` |
 | Bộ từ | `GET/POST /api/decks`, `GET/PUT/DELETE /api/decks/{id}`, `POST/DELETE /api/decks/{id}/words/{wordId}` |
 | Nhập CSV | `POST /api/decks/{id}/import?dryRun=true\|false` (multipart, tối đa 1MB / 500 dòng) |
 | Từ | `GET/POST /api/words`, `GET/PUT/DELETE /api/words/{id}` |
@@ -264,8 +334,12 @@ Mọi endpoint (trừ `/api/auth/**`) cần header `Authorization: Bearer <token
 | Ôn thẻ | `GET /api/review-queue`, `POST /api/senses/{id}/review`, `GET /api/review/stats` |
 | Luyện tập | `GET /api/practice/fill-blank`, `GET /api/practice/sentence-build`, `POST /api/practice/answers`, `/api/mistakes` |
 | Ngữ pháp & trắc nghiệm | `GET /api/grammar/topics`, `POST /api/grammar/topics/{id}/quiz-attempts`, `POST /api/quiz-attempts/{id}/submit` |
+| Đọc hiểu | `GET /api/passages`, `POST /api/passages/{id}/attempts`, `POST /api/reading-attempts/{id}/questions/{qid}/hint`, `POST /api/reading-attempts/{id}/submit` |
+| Huy hiệu | `GET /api/badges`, `GET /api/badges/unseen`, `POST /api/badges/seen` |
 | Báo lỗi nội dung | `/api/reports`, `/api/admin/reports` |
-| Quản trị | `/api/admin/**` (thống kê, bộ từ hệ thống, ngữ pháp) |
+| Chat (REST) | `GET /api/chat/messages`; admin: `GET /api/admin/chat/conversations`, `/conversations/{id}/messages`, `/unread` |
+| Chat (WebSocket `/ws`) | Gửi: `/app/chat.send`, `/app/chat.typing`, `/app/chat.read`. Nghe: `/user/queue/chat`, `/topic/chat/presence`, `/topic/admin/chat` (admin) |
+| Quản trị | `/api/admin/**` (thống kê, bộ từ hệ thống, ngữ pháp, bài đọc) |
 
 Lỗi luôn trả cùng một dạng:
 
@@ -280,22 +354,26 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Luồng | Tài liệu |
 |---|---|
 | Đăng ký, đăng nhập, JWT | [`backend/docs/auth.md`](backend/docs/auth.md) |
+| Refresh token xoay vòng | [`backend/docs/refresh-token.md`](backend/docs/refresh-token.md) |
+| Thiết bị đang đăng nhập | [`backend/docs/sessions.md`](backend/docs/sessions.md) |
+| Đăng nhập Google + mã OTP khi đăng ký | [`docs/google-login-otp.md`](docs/google-login-otp.md) |
+| Chat tư vấn realtime (WebSocket, STOMP) | [`docs/support-chat.md`](docs/support-chat.md) |
 | Thêm từ mới vào bộ | [`backend/docs/word-create.md`](backend/docs/word-create.md) |
 | Nhập từ bằng file CSV | [`backend/docs/word-import.md`](backend/docs/word-import.md) |
 | Quét đoạn văn tìm từ mới | [`backend/docs/text-scan.md`](backend/docs/text-scan.md) |
 | Ôn thẻ Leitner | [`backend/docs/review-leitner.md`](backend/docs/review-leitner.md) |
 | Cấu trúc frontend, chế độ mock | [`frontend/README.md`](frontend/README.md) |
-| Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`docs/badges/README.md`](docs/badges/README.md) |
+| Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`docs/badges/README.md`](docs/badges/README.md), [`backend/docs/badge.md`](backend/docs/badge.md) |
 | Sự kiện huy hiệu qua RabbitMQ | [`backend/docs/rabbitmq.md`](backend/docs/rabbitmq.md) |
 | Khởi động / tắt dự án trên máy dev, xử lý sự cố | [`docs/local-dev.md`](docs/local-dev.md) |
 
 ## Hướng phát triển
 
-- Giao diện cho bài luyện **Điền từ / Xếp câu**, **Sổ lỗi sai** và **báo lỗi nội dung** (backend đã có API).
-- Refresh token và thu hồi token; giới hạn số lần đăng nhập sai.
-- Optimistic locking cho việc sửa từ.
+- Giới hạn số lần đăng nhập sai; tự đặt mật khẩu cho tài khoản tạo bằng Google.
+- Chat: gửi ảnh / file, chuyển simple broker sang RabbitMQ (STOMP relay) để chạy nhiều máy chủ.
 - Gợi ý nghĩa cho từ mới khi quét đoạn văn; ưu tiên từ theo độ phổ biến / CEFR.
 - Nhắc ôn qua email khi có thẻ đến hạn.
+- Ứng dụng điện thoại dùng chung backend.
 
 ---
 
