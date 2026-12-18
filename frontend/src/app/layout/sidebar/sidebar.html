@@ -1,10 +1,9 @@
 <nav class="sidebar" aria-label="Điều hướng chính">
-  <!-- [SỬA] Logo + nút đóng sidebar (đang "ló ra" thì nút thành "ghim lại") -->
+  <!-- [SỬA] Logo + nút đóng sidebar -->
   <div class="head">
     <a routerLink="/today" class="logo" aria-label="Cassin, về trang Hôm nay"><app-logo [size]="30" /></a>
-    <button type="button" class="collapse-btn" [attr.aria-label]="layout.peeking() ? 'Ghim thanh bên' : 'Ẩn thanh bên'"
-      [title]="(layout.peeking() ? 'Ghim thanh bên' : 'Ẩn thanh bên') + ' (Ctrl + \\)'"
-      (click)="layout.peeking() ? layout.setCollapsed(false) : layout.setCollapsed(true)">
+    <button type="button" class="collapse-btn" aria-label="Ẩn thanh bên" title="Ẩn thanh bên (Ctrl + \)"
+      (click)="layout.toggle()">
       <app-icon name="sidebar" [size]="20" />
     </button>
   </div>

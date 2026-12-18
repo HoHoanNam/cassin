@@ -1,73 +1,74 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+
 
 /** Khóa localStorage: nhớ sidebar đang đóng hay mở giữa các lần mở web. */
 export const SIDEBAR_STORAGE_KEY = 'cassin.sidebar';
-/** Rời chuột khỏi sidebar đang "ló ra" bao lâu thì thu lại (để lỡ tay trượt ra ngoài một chút không bị đóng ngay). */
-const UNPEEK_DELAY_MS = 280;
+const SIDEBAR_TRANSITION_CLASS = 'sidebar-transition';
 
 /**
- * [THÊM] Trạng thái đóng / mở sidebar (chỉ màn hình ≥ 768px; điện thoại dùng thanh dưới đáy).
+ * [THÊM] Đóng / mở sidebar (chỉ màn hình ≥ 768px; điện thoại dùng thanh dưới đáy).
  *
- *   MỞ (mặc định)          ĐÓNG                         ĐÓNG + LÓ RA (peek)
- *   ┌────┬──────────┐      ┌─────────────────┐          ┌────┬────────────┐
- *   │ ▤  │ nội dung │  →   │ ☰  nội dung     │  rê sát  │ ▤  │ nội dung   │  sidebar nổi ĐÈ lên,
- *   │    │          │      │    rộng thêm    │  mép ─►  │    │ (không xê  │  nội dung đứng yên;
- *   └────┴──────────┘      └─────────────────┘  trái    └────┴─ dịch) ───┘  rời chuột là thu lại
+ *   MỞ (layout gốc)                ĐÓNG (toàn màn hình)
+ *   ┌────┬──────────────┐          ┌──────────────────────┐
+ *   │ ▤  │ nội dung     │  ◀────▶  │ ▯  nội dung rộng ra  │
+ *   │    │ 1 cột        │  loang   │    2 cột             │
+ *   └────┴──────────────┘  tròn    └──────────────────────┘
  *
- * Đóng/mở: nút trên sidebar, nút ☰ góc trái trên, hoặc phím tắt Ctrl + \ (⌘ + \ trên Mac).
- * Lựa chọn đóng/mở được nhớ trong localStorage; "ló ra" thì không (chỉ là tạm thời).
+ * Hiệu ứng (View Transitions, cùng cơ chế với đổi theme nhưng kiểu chuyển động riêng cho đổi LAYOUT):
+ *   - sidebar trượt ra bên trái khi đóng, trượt vào khi mở
+ *   - vùng nội dung dời chỗ + giãn / co theo; ảnh layout cũ mờ dần để lộ layout mới bên dưới
+ *     (nền vở không chớp, chữ không bị kéo giãn). CSS: html.sidebar-transition trong styles.scss.
+ * (Loang tròn như đổi theme không hợp ở đây: hai layout khác nhau bị cắt ghép giữa chừng nhìn rất rối.)
+ *
+ * View Transition chụp ảnh "sau" NGAY khi hàm đổi trạng thái chạy xong, nên DOM phải đổi ĐỒNG BỘ:
+ * ghi thẳng `data-sidebar` lên <html> (CSS ẩn / hiện dựa vào đó), không chờ Angular vẽ lại.
+ * Signal `collapsed` đổi trước, ngay lúc bấm → bấm dồn liên tục vẫn ra đúng trạng thái cuối.
  */
 @Injectable({ providedIn: 'root' })
 export class SidebarState {
-  /** Người dùng đã đóng sidebar. */
+  private readonly doc = inject(DOCUMENT);
+
   readonly collapsed = signal(readCollapsed());
-  /** Đang đóng nhưng tạm trượt ra vì rê chuột sát mép trái. */
-  readonly peeking = signal(false);
-  /** Sidebar đang nhìn thấy được (mở hẳn hoặc đang ló ra). Ẩn thì phải `inert` để Tab không lọt vào. */
-  readonly visible = computed(() => !this.collapsed() || this.peeking());
 
-  private unpeekTimer: ReturnType<typeof setTimeout> | null = null;
+  constructor() {
+    this.paint(this.collapsed());
+  }
 
+  /** Số hiệu ứng đang chạy: chỉ gỡ class khi hiệu ứng CUỐI CÙNG xong (bấm dồn liên tục). */
+  private running = 0;
+
+  /** Đảo đóng ↔ mở. */
   toggle(): void {
-    this.setCollapsed(!this.collapsed());
+    const next = !this.collapsed();
+    this.collapsed.set(next);
+    save(next);
+    this.transition(() => this.paint(next));
   }
 
-  setCollapsed(collapsed: boolean): void {
-    this.cancelUnpeek();
-    this.peeking.set(false);
-    this.collapsed.set(collapsed);
-    try {
-      localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
-    } catch {
-      // Chế độ ẩn danh / chặn lưu trữ: vẫn đóng mở được, chỉ là không nhớ cho lần sau.
-    }
-  }
-
-  peek(): void {
-    this.cancelUnpeek();
-    if (this.collapsed()) {
-      this.peeking.set(true);
-    }
-  }
-
-  unpeekSoon(): void {
-    if (!this.peeking()) {
+  private transition(apply: () => void): void {
+    const doc = this.doc as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    const reduced = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!doc.startViewTransition || reduced) {
+      apply(); // trình duyệt cũ / giảm chuyển động: đổi ngay
       return;
     }
-    this.cancelUnpeek();
-    this.unpeekTimer = setTimeout(() => this.peeking.set(false), UNPEEK_DELAY_MS);
+    // Đặt tên view-transition cho sidebar + nội dung CHỈ trong lúc đóng/mở (qua class này),
+    // để hiệu ứng chuyển trang của router vẫn là kiểu mờ dần mặc định.
+    const root = doc.documentElement;
+    this.running++;
+    root.classList.add(SIDEBAR_TRANSITION_CLASS);
+    doc
+      .startViewTransition(apply)
+      .finished.catch(() => undefined)
+      .finally(() => {
+        if (--this.running === 0) {
+          root.classList.remove(SIDEBAR_TRANSITION_CLASS);
+        }
+      });
   }
 
-  unpeekNow(): void {
-    this.cancelUnpeek();
-    this.peeking.set(false);
-  }
-
-  cancelUnpeek(): void {
-    if (this.unpeekTimer !== null) {
-      clearTimeout(this.unpeekTimer);
-      this.unpeekTimer = null;
-    }
+  private paint(collapsed: boolean): void {
+    this.doc.documentElement.dataset['sidebar'] = collapsed ? 'collapsed' : 'expanded';
   }
 }
 
@@ -76,5 +77,13 @@ function readCollapsed(): boolean {
     return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'collapsed';
   } catch {
     return false;
+  }
+}
+
+function save(collapsed: boolean): void {
+  try {
+    localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
+  } catch {
+    // Chế độ ẩn danh / chặn lưu trữ: vẫn đóng mở được, chỉ là không nhớ cho lần sau.
   }
 }

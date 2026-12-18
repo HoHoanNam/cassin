@@ -3,63 +3,19 @@
   min-height: 100dvh;
 }
 
-/* [SỬA] Sidebar đóng / mở được.
-   - app-sidebar: lớp CỐ ĐỊNH bên trái (không nằm trong luồng trang), trượt ra / vào bằng transform.
-   - .sidebar-spacer: chừa đúng chỗ cho sidebar trong luồng trang. Đóng → co về 0 → nội dung rộng ra.
-   Ló ra (peek): spacer vẫn 0 nên nội dung KHÔNG xê dịch, sidebar nổi đè lên kèm bóng đổ. */
-.shell {
-  --sidebar-w: 248px;
-  --sidebar-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.sidebar-spacer {
-  flex: none;
-  width: var(--sidebar-w);
-}
-
+/* [SỬA] Sidebar đóng / mở được. Sidebar nằm trong luồng trang như cũ (mở = layout gốc);
+   đóng = ẩn hẳn → nội dung chiếm toàn bộ bề ngang. Hiệu ứng do View Transition (loang tròn) lo,
+   nên ở đây KHÔNG có transition: trạng thái đổi tức thì, ảnh trước/sau được trình duyệt chuyển mượt. */
 app-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  width: var(--sidebar-w);
-  height: 100dvh;
+  width: 248px;
+  flex: none;
+  /* Nền trắng kéo dài hết chiều cao trang, kể cả khi nội dung dài hơn màn hình */
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
 
-.is-collapsed .sidebar-spacer {
-  width: 0;
-}
-
-.is-collapsed app-sidebar {
-  transform: translateX(-100%);
-}
-
-.is-collapsed.is-peeking app-sidebar {
-  transform: none;
-  box-shadow: 0 0 0 1px var(--line), 18px 0 48px -16px rgb(var(--shadow-rgb) / 0.45);
-}
-
-/* Chỉ bật trượt sau lần vẽ đầu (AppShell.animated): mở web khi đang đóng thì không thấy sidebar trượt đi */
-.is-animated .sidebar-spacer {
-  transition: width 0.24s var(--sidebar-ease);
-}
-
-.is-animated app-sidebar {
-  transition:
-    transform 0.24s var(--sidebar-ease),
-    box-shadow 0.24s ease;
-}
-
-/* Dải nhận chuột sát mép trái màn hình khi sidebar đang đóng */
-.peek-edge {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 39;
-  width: 10px;
-  height: 100dvh;
+:host-context([data-sidebar='collapsed']) app-sidebar {
+  display: none;
 }
 
 /* Nút mở sidebar khi đang đóng: nằm trong lề trái của vở (trước đường kẻ đỏ), không đè lên nội dung */
@@ -68,7 +24,7 @@ app-sidebar {
   top: 16px;
   left: 16px;
   z-index: 39;
-  display: grid;
+  display: none;
   place-items: center;
   width: 40px;
   height: 40px;
@@ -81,6 +37,10 @@ app-sidebar {
   transition:
     color 0.15s ease,
     border-color 0.15s ease;
+}
+
+:host-context([data-sidebar='collapsed']) .sidebar-open {
+  display: grid;
 }
 
 .sidebar-open:hover {
@@ -107,18 +67,9 @@ app-sidebar {
 
 /* Điện thoại: không có sidebar (dùng thanh điều hướng dưới đáy) */
 @media (max-width: 767px) {
-  .sidebar-spacer,
   app-sidebar,
-  .peek-edge,
-  .sidebar-open {
+  :host-context([data-sidebar='collapsed']) .sidebar-open {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-animated .sidebar-spacer,
-  .is-animated app-sidebar {
-    transition: none;
   }
 }
 

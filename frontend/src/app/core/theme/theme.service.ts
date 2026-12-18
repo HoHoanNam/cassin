@@ -1,5 +1,7 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 
+import { REVEAL_MS, circularReveal } from '../ui/circular-reveal';
+
 export type Theme = 'light' | 'dark';
 
 /** Khóa localStorage. index.html đọc cùng khóa này để đặt theme TRƯỚC khi Angular chạy (chống nháy sáng). */
@@ -9,7 +11,7 @@ export const THEME_STORAGE_KEY = 'cassin.theme';
 const THEME_COLOR: Record<Theme, string> = { light: '#fbfaf7', dark: '#0c1424' };
 
 /** Thời gian hiệu ứng loang tròn */
-export const THEME_REVEAL_MS = 550;
+export const THEME_REVEAL_MS = REVEAL_MS;
 
 /**
  * [THÊM] Theme sáng / tối của cả app.
@@ -27,7 +29,6 @@ export class ThemeService {
   private readonly doc = inject(DOCUMENT);
   private readonly win = this.doc.defaultView;
   private readonly systemQuery = this.win?.matchMedia?.('(prefers-color-scheme: dark)') ?? null;
-  private readonly motionQuery = this.win?.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 
   /** Lựa chọn của người dùng; null = theo máy */
   private readonly chosen = signal<Theme | null>(this.readStored());
@@ -36,9 +37,6 @@ export class ThemeService {
   /** Theme đang áp dụng (theo lựa chọn, nếu chưa chọn thì theo máy) */
   readonly theme = computed<Theme>(() => this.chosen() ?? (this.systemDark() ? 'dark' : 'light'));
   readonly isDark = computed(() => this.theme() === 'dark');
-
-  /** Số hiệu ứng đang chạy: chỉ gỡ class hiệu ứng khi hiệu ứng CUỐI CÙNG xong */
-  private running = 0;
 
   constructor() {
     this.paint(this.theme());
@@ -58,38 +56,9 @@ export class ThemeService {
     this.reveal(next, origin);
   }
 
+  /** [SỬA] Hiệu ứng loang tròn dùng chung với đóng / mở sidebar (core/ui/circular-reveal.ts). */
   private reveal(next: Theme, origin?: { x: number; y: number }): void {
-    const start = (this.doc as Document & { startViewTransition?: (cb: () => void) => ViewTransitionLike })
-      .startViewTransition;
-    if (!start || this.motionQuery?.matches) {
-      this.paint(next); // trình duyệt cũ / máy bật giảm chuyển động: đổi ngay
-      return;
-    }
-
-    const root = this.doc.documentElement;
-    const w = this.win?.innerWidth ?? 0;
-    const h = this.win?.innerHeight ?? 0;
-    const x = origin?.x ?? w / 2;
-    const y = origin?.y ?? h / 2;
-    const radius = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
-
-    this.running++;
-    root.classList.add('theme-reveal');
-    const vt = start.call(this.doc, () => this.paint(next));
-    vt.ready
-      .then(() => {
-        root.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: THEME_REVEAL_MS, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
-        );
-      })
-      // Bấm dồn: trình duyệt bỏ hiệu ứng cũ để chạy cái mới → ready bị từ chối. Không phải lỗi, theme vẫn được vẽ.
-      .catch(() => undefined);
-    vt.finished
-      .catch(() => undefined)
-      .finally(() => {
-        if (--this.running === 0) root.classList.remove('theme-reveal');
-      });
+    circularReveal(this.doc, () => this.paint(next), origin);
   }
 
   private paint(theme: Theme): void {
@@ -114,10 +83,4 @@ export class ThemeService {
       // không lưu được thì thôi: theme vẫn đổi trong phiên này
     }
   }
-}
-
-/** Phần View Transition mà service dùng (kiểu có sẵn trong lib.dom của TypeScript mới) */
-interface ViewTransitionLike {
-  ready: Promise<void>;
-  finished: Promise<void>;
 }

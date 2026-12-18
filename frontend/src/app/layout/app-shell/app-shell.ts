@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -35,11 +35,8 @@ import { UserMenu } from '../user-menu/user-menu';
 export class AppShell {
   protected readonly sidebar = inject(SidebarState); // [THÊM]
   protected readonly stats = inject(StudyStatsStore); // [THÊM] chấm báo thẻ đến hạn trên nút mở sidebar
-  /** [THÊM] Chỉ bật hiệu ứng trượt SAU lần vẽ đầu: mở web khi sidebar đang đóng thì không thấy nó trượt đi. */
-  protected readonly animated = signal(false);
 
   constructor() {
-    afterNextRender(() => setTimeout(() => this.animated.set(true)));
     // Mỗi lần vào khu vực đăng nhập (kể cả đổi tài khoản), lấy lại số liệu mới nhất.
     this.stats.refresh();
 
@@ -55,16 +52,11 @@ export class AppShell {
       .subscribe(() => badges.check());
   }
 
-  /** [THÊM] Ctrl + \ (⌘ + \ trên Mac): đóng / mở sidebar. Esc: thu sidebar đang ló ra. */
+  /** [THÊM] Ctrl + \ (⌘ + \ trên Mac): đóng / mở sidebar. */
   protected onKeydown(event: KeyboardEvent): void {
-    if (window.innerWidth < 768) {
-      return; // điện thoại không có sidebar
-    }
-    if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
+    if (window.innerWidth >= 768 && (event.ctrlKey || event.metaKey) && event.key === '\\') {
       event.preventDefault();
       this.sidebar.toggle();
-    } else if (event.key === 'Escape' && this.sidebar.peeking()) {
-      this.sidebar.unpeekNow();
     }
   }
 }
