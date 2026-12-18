@@ -18,7 +18,7 @@
           </app-empty-state>
         </div>
       } @else {
-        <ul class="card list-card" [class.opacity-60]="topics.isLoading()">
+        <ul class="card list-card list-columns" [class.opacity-60]="topics.isLoading()">
           @for (topic of topics.value(); track topic.id) {
             <li class="list-row flex-nowrap">
               <app-level-badge [level]="topic.level" />

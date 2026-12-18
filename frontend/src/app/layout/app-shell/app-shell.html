@@ -1,7 +1,23 @@
 <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
 
-<div class="shell">
-  <app-sidebar class="hidden md:block" />
+<!-- [SỬA] Sidebar đóng / mở được (SidebarState). Sidebar luôn là lớp cố định bên trái; "spacer" là phần chừa chỗ
+     cho nó trong luồng trang: đóng thì spacer co về 0 → nội dung rộng ra; ló ra (peek) thì spacer vẫn 0 → sidebar nổi đè lên. -->
+<div class="shell" [class.is-collapsed]="sidebar.collapsed()" [class.is-peeking]="sidebar.peeking()"
+  [class.is-animated]="animated()">
+  <div class="sidebar-spacer" aria-hidden="true"></div>
+  <app-sidebar [inert]="!sidebar.visible()" (mouseenter)="sidebar.cancelUnpeek()" (mouseleave)="sidebar.unpeekSoon()" />
+
+  @if (sidebar.collapsed()) {
+    <!-- Dải 10px sát mép trái: rê chuột vào thì sidebar trượt ra tạm thời -->
+    <div class="peek-edge" aria-hidden="true" (mouseenter)="sidebar.peek()"></div>
+    <button type="button" class="sidebar-open" aria-label="Hiện thanh bên" title="Hiện thanh bên (Ctrl + \)"
+      (click)="sidebar.setCollapsed(false)" (mouseenter)="sidebar.peek()" (mouseleave)="sidebar.unpeekSoon()">
+      <app-icon name="sidebar" [size]="20" />
+      @if (stats.dueCount() > 0) {
+        <span class="due-dot" aria-hidden="true"></span>
+      }
+    </button>
+  }
 
   <div class="flex min-w-0 flex-1 flex-col">
     <header class="topbar md:hidden">

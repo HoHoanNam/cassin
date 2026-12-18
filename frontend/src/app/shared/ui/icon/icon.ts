@@ -11,7 +11,8 @@ export type IconName =
   | 'trophy' | 'lock' // [THÊM] huy hiệu
   | 'volume' | 'sun' // [THÊM] phát âm, từ của ngày
   | 'moon' // [THÊM] nút đổi sang giao diện tối
-  | 'chat' | 'send' | 'inbox'; // [THÊM] chat tư vấn
+  | 'chat' | 'send' | 'inbox' // [THÊM] chat tư vấn
+  | 'sidebar'; // [THÊM] nút đóng / mở sidebar
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.

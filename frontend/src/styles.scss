@@ -312,6 +312,34 @@
     border-bottom: 0;
   }
 
+  /* [THÊM] Danh sách dạng dòng tự chia cột khi ĐỦ CHỖ (theo container "page" ở .page-pad):
+       < 1040px : 1 cột (như cũ)
+       ≥ 1040px : 2 cột   (vd. màn 1440px khi đóng sidebar, hoặc màn 1920px khi mở)
+       ≥ 1640px : 3 cột   (màn 2K trở lên)
+     Mỗi cột luôn ≥ ~500px nên tên + nút trong một dòng vẫn đủ chỗ, mắt không phải lia cả màn hình. */
+  @container page (min-width: 1040px) {
+    .list-card.list-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+
+    /* 2 cột: 2 dòng cuối là dòng cuối của MỖI cột (đủ cặp: cùng hàng; lẻ: dòng áp chót là cuối cột phải) */
+    .list-card.list-columns > .list-row:nth-last-child(2) {
+      border-bottom: 0;
+    }
+  }
+
+  @container page (min-width: 1640px) {
+    .list-card.list-columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .list-card.list-columns > .list-row:nth-last-child(3) {
+      border-bottom: 0;
+    }
+  }
+
   /* ---------- Trang ---------- */
   /* [SỬA] Bỏ giới hạn 1000px + canh giữa: nội dung trải theo bề ngang màn hình, khoảng cách hai bên do .page-pad quyết định
      (cách đường kẻ đỏ 2 ô bên trái, chừa 2 ô bên phải). */
@@ -578,6 +606,9 @@
      và chừa 2 ô ở mép phải cho cân. Mép nội dung trùng đường kẻ dọc của vở. */
   .page-pad {
     padding: 40px var(--nb-gutter) 80px calc(var(--nb-margin-x) + var(--nb-gutter));
+    /* [THÊM] Container query: các khối bên trong chia cột theo bề ngang THẬT của vùng nội dung
+       (đóng sidebar → rộng hơn → thêm cột), không theo bề ngang màn hình. */
+    container: page / inline-size;
   }
 
   @media (max-width: 767px) {

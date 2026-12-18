@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthStore } from '../../core/auth/auth.store';
+import { SidebarState } from '../../core/layout/sidebar-state';
 import { StudyStatsStore } from '../../core/state/study-stats.store';
 import { Icon } from '../../shared/ui/icon/icon';
 import { Logo } from '../../shared/ui/logo/logo';
@@ -22,4 +23,5 @@ export class Sidebar {
   protected readonly stats = inject(StudyStatsStore);
   protected readonly isAdmin = inject(AuthStore).isAdmin;
   protected readonly adminItem = ADMIN_NAV_ITEM;
+  protected readonly layout = inject(SidebarState); // [THÊM]
 }

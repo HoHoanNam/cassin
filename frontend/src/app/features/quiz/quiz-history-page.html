@@ -12,7 +12,7 @@
           </app-empty-state>
         </div>
       } @else {
-        <ul class="card list-card" [class.opacity-60]="history.isLoading()">
+        <ul class="card list-card list-columns" [class.opacity-60]="history.isLoading()">
           @for (item of data.content; track item.attemptId) {
             <li class="list-row flex-nowrap">
               <span class="min-w-0 flex-1">

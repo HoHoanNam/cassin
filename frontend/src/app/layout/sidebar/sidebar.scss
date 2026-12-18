@@ -7,11 +7,46 @@
   padding: 24px 16px;
 }
 
-.logo {
+/* [SỬA] Hàng đầu: logo bên trái, nút đóng sidebar bên phải */
+.head {
   flex: none;
-  align-self: flex-start;
-  padding: 0 12px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 24px;
+}
+
+.logo {
+  padding: 0 12px;
   text-decoration: none;
+}
+
+.collapse-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-top: -2px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.collapse-btn:hover {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.collapse-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-tint);
 }
 
 /* [SỬA] Vùng giữa co giãn và cuộn khi màn hình thấp hơn danh sách mục.
@@ -100,7 +135,7 @@
     padding-bottom: 16px;
   }
 
-  .logo {
+  .head {
     padding-bottom: 16px;
   }
 

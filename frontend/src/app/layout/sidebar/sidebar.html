@@ -1,5 +1,13 @@
 <nav class="sidebar" aria-label="Điều hướng chính">
-  <a routerLink="/today" class="logo" aria-label="Cassin, về trang Hôm nay"><app-logo [size]="30" /></a>
+  <!-- [SỬA] Logo + nút đóng sidebar (đang "ló ra" thì nút thành "ghim lại") -->
+  <div class="head">
+    <a routerLink="/today" class="logo" aria-label="Cassin, về trang Hôm nay"><app-logo [size]="30" /></a>
+    <button type="button" class="collapse-btn" [attr.aria-label]="layout.peeking() ? 'Ghim thanh bên' : 'Ẩn thanh bên'"
+      [title]="(layout.peeking() ? 'Ghim thanh bên' : 'Ẩn thanh bên') + ' (Ctrl + \\)'"
+      (click)="layout.peeking() ? layout.setCollapsed(false) : layout.setCollapsed(true)">
+      <app-icon name="sidebar" [size]="20" />
+    </button>
+  </div>
 
   <!-- [SỬA] Chỉ danh sách mục cuộn được; logo và khu tài khoản luôn nằm yên (màn hình thấp vẫn thấy nút đăng xuất) -->
   <div class="links">
