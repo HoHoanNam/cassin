@@ -3,15 +3,49 @@
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
   height: 100dvh;
   padding: 24px 16px;
 }
 
 .logo {
+  flex: none;
   align-self: flex-start;
   padding: 0 12px 24px;
   text-decoration: none;
+}
+
+/* [SỬA] Vùng giữa co giãn và cuộn khi màn hình thấp hơn danh sách mục.
+   min-height: 0 là bắt buộc: thiếu nó, phần tử flex không chịu co nhỏ hơn nội dung → không cuộn được. */
+.links {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 -8px;
+  padding: 0 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--field) transparent;
+}
+
+.links::-webkit-scrollbar {
+  width: 6px;
+}
+
+.links::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--field);
+}
+
+/* [SỬA] Khu dưới đáy: không co lại, luôn hiện */
+.footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
 }
 
 .nav-link {
@@ -57,4 +91,24 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* [THÊM] Màn hình thấp (laptop 13", cửa sổ thu nhỏ): gọn lại để ít phải cuộn */
+@media (max-height: 820px) {
+  .sidebar {
+    padding-top: 18px;
+    padding-bottom: 16px;
+  }
+
+  .logo {
+    padding-bottom: 16px;
+  }
+
+  .nav-link {
+    min-height: 40px;
+  }
+
+  .group-label {
+    margin-top: 12px;
+  }
 }
