@@ -60,6 +60,9 @@ public class SecurityConfig {
             // nhưng PHẢI đăng nhập. Đặt TRƯỚC dòng permitAll bên dưới: luật khớp đầu tiên thắng.
             .requestMatchers("/api/auth/sessions", "/api/auth/sessions/**").authenticated()
             .requestMatchers("/api/auth/**", "/error").permitAll()
+            // [THÊM] Handshake mở WebSocket chat: trình duyệt không gắn được header Authorization vào đây,
+            // nên mở cửa ở tầng HTTP; token được kiểm ở khung STOMP CONNECT (StompAuthInterceptor).
+            .requestMatchers("/ws", "/ws/**").permitAll()
             // Chỉ ADMIN (authority "ROLE_ADMIN" do JwtAuthenticationFilter gắn vào).
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             // Mọi API còn lại: phải đăng nhập.

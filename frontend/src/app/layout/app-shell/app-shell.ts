@@ -8,6 +8,7 @@ import { StudyStatsStore } from '../../core/state/study-stats.store';
 import { BadgeUnlockDialog } from '../../features/badges/badge-unlock-dialog/badge-unlock-dialog';
 import { Logo } from '../../shared/ui/logo/logo';
 import { BottomNav } from '../bottom-nav/bottom-nav';
+import { ChatWidget } from '../chat-widget/chat-widget';
 import { Sidebar } from '../sidebar/sidebar';
 import { ThemeToggle } from '../../shared/ui/theme-toggle/theme-toggle';
 import { UserMenu } from '../user-menu/user-menu';
@@ -23,7 +24,7 @@ import { UserMenu } from '../user-menu/user-menu';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, Logo, Sidebar, BottomNav, UserMenu, BadgeUnlockDialog, ThemeToggle],
+  imports: [RouterOutlet, RouterLink, Logo, Sidebar, BottomNav, UserMenu, BadgeUnlockDialog, ThemeToggle, ChatWidget],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

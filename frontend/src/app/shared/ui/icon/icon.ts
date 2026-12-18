@@ -10,7 +10,8 @@ export type IconName =
   | 'book' | 'bulb' // [THÊM] bài đọc hiểu, nút gợi ý
   | 'trophy' | 'lock' // [THÊM] huy hiệu
   | 'volume' | 'sun' // [THÊM] phát âm, từ của ngày
-  | 'moon'; // [THÊM] nút đổi sang giao diện tối
+  | 'moon' // [THÊM] nút đổi sang giao diện tối
+  | 'chat' | 'send' | 'inbox'; // [THÊM] chat tư vấn
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.

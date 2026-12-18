@@ -1,0 +1,287 @@
+/* [THÊM] Nút "Liên hệ" nổi + khung chat. Nổi TRÊN layout chính (fixed, z-index cao, bóng đổ). */
+:host {
+  --fab-gap: 24px;
+  --panel-w: 380px;
+  --panel-h: min(600px, calc(100dvh - 140px));
+}
+
+/* ---------------- Nút nổi ---------------- */
+.fab {
+  position: fixed;
+  right: var(--fab-gap);
+  bottom: var(--fab-gap);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--brand);
+  color: var(--on-accent);
+  font: 600 15px/1 var(--font-body);
+  cursor: pointer;
+  /* 2 lớp bóng: bóng gần sắc + bóng xa mờ → cảm giác nút "lơ lửng" trên trang */
+  box-shadow:
+    0 2px 6px rgb(var(--shadow-rgb) / 0.18),
+    0 12px 28px -6px rgb(var(--shadow-rgb) / 0.42);
+  animation: float 3.2s ease-in-out infinite;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    padding 0.2s ease;
+}
+
+.fab:hover {
+  animation-play-state: paused;
+  background: var(--brand-dark);
+  transform: translateY(-3px);
+  box-shadow:
+    0 4px 10px rgb(var(--shadow-rgb) / 0.2),
+    0 18px 36px -8px rgb(var(--shadow-rgb) / 0.5);
+}
+
+.fab:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--brand);
+}
+
+/* Khung đang mở: nút thu lại thành hình tròn có dấu ✕, đứng yên */
+.fab.is-open {
+  width: 56px;
+  padding: 0;
+  justify-content: center;
+  animation: none;
+}
+
+.fab-icon {
+  display: grid;
+  place-items: center;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 2px solid var(--bg);
+  border-radius: 11px;
+  background: var(--danger);
+  color: var(--on-accent);
+  font: 700 11.5px/18px var(--font-body);
+  text-align: center;
+  animation: pop 0.25s ease-out;
+}
+
+/* ---------------- Khung chat ---------------- */
+.panel {
+  position: fixed;
+  right: var(--fab-gap);
+  bottom: calc(var(--fab-gap) + 56px + 14px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-w);
+  height: var(--panel-h);
+  border: 1px solid var(--card-line);
+  border-radius: 18px;
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow:
+    0 4px 12px rgb(var(--shadow-rgb) / 0.12),
+    0 28px 60px -12px rgb(var(--shadow-rgb) / 0.45);
+  transform-origin: bottom right;
+  animation: open 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--brand-wash);
+}
+
+.dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+.dot.online {
+  background: var(--success);
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font: 700 16px/1.25 var(--font-body);
+}
+
+.status {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.status.warn {
+  color: var(--danger);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-tint);
+}
+
+.thread {
+  flex: 1;
+}
+
+.composer {
+  padding: 10px 12px 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------------- Lời chào khi chưa có tin ---------------- */
+.welcome {
+  margin: auto 4px 8px;
+  padding: 16px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.welcome-title {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.welcome-text {
+  margin: 6px 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--field);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 13px/1.4 var(--font-body);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-wash);
+}
+
+/* ---------------- Điện thoại ---------------- */
+@media (max-width: 767px) {
+  :host {
+    /* nằm trên thanh điều hướng dưới đáy */
+    --fab-gap: 16px;
+  }
+
+  .fab {
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 14px);
+    height: 52px;
+    padding: 0 14px;
+  }
+
+  .fab.is-open {
+    width: 52px;
+  }
+
+  .fab-label {
+    display: none; /* chỉ icon cho gọn */
+  }
+
+  .panel {
+    inset: 12px 8px calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 76px);
+    width: auto;
+    height: auto;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab,
+  .panel,
+  .badge {
+    animation: none;
+  }
+}

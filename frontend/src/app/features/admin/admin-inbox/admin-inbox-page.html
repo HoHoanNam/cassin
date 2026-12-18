@@ -1,0 +1,99 @@
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Hộp thư</h1>
+    <p class="mt-1 max-w-[60ch] text-ink-soft">Tin nhắn học viên gửi qua nút "Liên hệ". Mọi admin cùng thấy, ai trả lời cũng được.</p>
+  </div>
+</div>
+
+@if (connectionWarning(); as warning) {
+  <div class="form-alert form-alert-error mt-4" role="status">
+    <app-icon name="alert" class="mt-px" />
+    <span>{{ warning }}</span>
+  </div>
+}
+
+<div class="inbox card mt-6" [class.has-selection]="inbox.selectedId() !== null">
+  <!-- ---------- Danh sách ---------- -->
+  <nav class="list" aria-label="Cuộc trò chuyện">
+    @if (inbox.failed()) {
+      <app-error-state message="Không tải được hộp thư." (retry)="inbox.loadInbox()" />
+    } @else if (!inbox.loaded()) {
+      <div class="p-4"><app-skeleton variant="list" /></div>
+    } @else if (inbox.items().length === 0) {
+      <app-empty-state icon="inbox" title="Chưa có tin nhắn nào"
+        description="Học viên bấm nút Liên hệ và nhắn tin thì cuộc trò chuyện sẽ hiện ở đây." />
+    } @else {
+      <ul class="m-0 list-none p-0">
+        @for (item of inbox.items(); track item.conversationId) {
+          @let typing = inbox.typingIn().has(item.conversationId);
+          <li>
+            <button type="button" class="item" [class.active]="item.conversationId === inbox.selectedId()"
+              [class.unread]="item.unread > 0" [attr.aria-current]="item.conversationId === inbox.selectedId() ? 'true' : null"
+              (click)="inbox.select(item.conversationId)">
+              @if (item.avatarUrl) {
+                <img class="avatar" [src]="item.avatarUrl" alt="" />
+              } @else {
+                <span class="avatar" aria-hidden="true">{{ initial(item) }}</span>
+              }
+              <span class="min-w-0 flex-1">
+                <span class="item-top">
+                  <span class="name">{{ item.displayName }}</span>
+                  <time class="time" [attr.datetime]="item.lastMessageAt">{{ shortTime(item.lastMessageAt) }}</time>
+                </span>
+                <span class="item-bottom">
+                  @if (typing) {
+                    <span class="preview typing">đang soạn tin...</span>
+                  } @else {
+                    <span class="preview">{{ item.lastMessageFromAdmin ? 'Bạn: ' : '' }}{{ item.lastMessagePreview }}</span>
+                  }
+                  @if (item.unread > 0) {
+                    <span class="count" [attr.aria-label]="item.unread + ' tin chưa đọc'">{{ item.unread > 99 ? '99+' : item.unread }}</span>
+                  }
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+
+  <!-- ---------- Cuộc đang mở ---------- -->
+  <section class="conversation" aria-live="off">
+    @if (inbox.selected(); as current) {
+      <header class="conv-head">
+        <button type="button" class="back" aria-label="Quay lại danh sách" (click)="inbox.select(null)">
+          <app-icon name="arrow-left" />
+        </button>
+        @if (current.avatarUrl) {
+          <img class="avatar" [src]="current.avatarUrl" alt="" />
+        } @else {
+          <span class="avatar" aria-hidden="true">{{ initial(current) }}</span>
+        }
+        <div class="min-w-0">
+          <h2 class="conv-name">{{ current.displayName }}</h2>
+          <p class="conv-sub">
+            @if (inbox.typingIn().has(current.conversationId)) {
+              <span class="typing">đang soạn tin...</span>
+            } @else {
+              {{ current.email }}
+            }
+          </p>
+        </div>
+      </header>
+
+      <app-chat-thread class="thread" [viewerIsAdmin]="true" [label]="'Tin nhắn với ' + current.displayName"
+        [bubbles]="inbox.bubbles()" [seenMessageId]="inbox.seenMessageId()"
+        [typing]="inbox.typingIn().has(current.conversationId)" [hasMore]="inbox.hasMore()"
+        [loadingOlder]="inbox.loadingOlder()" (loadOlder)="inbox.loadOlder()" (retry)="inbox.retry($event)" />
+
+      <app-chat-composer class="composer" placeholder="Trả lời {{ current.displayName }}..."
+        [disabled]="inbox.connection() !== 'connected'" (send)="inbox.send($event)" (typing)="inbox.typing()" />
+    } @else {
+      <div class="pick">
+        <app-empty-state icon="chat" title="Chọn một cuộc trò chuyện"
+          description="Tin mới đến sẽ tự hiện, kèm số chưa đọc ở danh sách bên trái." />
+      </div>
+    }
+  </section>
+</div>

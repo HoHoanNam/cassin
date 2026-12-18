@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { AdminInboxStore } from '../../../core/chat/admin-inbox.store';
 import { OpenReportsStore } from '../../../core/state/open-reports.store';
 import { Icon, IconName } from '../../../shared/ui/icon/icon';
 
@@ -14,6 +15,8 @@ interface AdminTab {
   exact: boolean;
   /** [THÊM] Hiện số báo lỗi đang chờ cạnh tab */
   showOpenReports?: boolean;
+  /** [THÊM] Hiện số tin nhắn học viên chưa đọc cạnh tab */
+  showInboxUnread?: boolean;
 }
 
 /**
@@ -35,7 +38,14 @@ export class AdminLayout {
     { label: 'Bài đọc', short: 'Bài đọc', icon: 'book', link: '/admin/passages', exact: false }, // [THÊM]
     // [THÊM]
     { label: 'Báo lỗi', short: 'Báo lỗi', icon: 'flag', link: '/admin/reports', exact: false, showOpenReports: true },
+    // [THÊM] Chat tư vấn
+    { label: 'Hộp thư', short: 'Hộp thư', icon: 'inbox', link: '/admin/inbox', exact: false, showInboxUnread: true },
   ];
 
   protected readonly openReports = inject(OpenReportsStore);
+  protected readonly inbox = inject(AdminInboxStore);
+
+  constructor() {
+    this.inbox.init(); // [THÊM] lấy số tin chưa đọc cho badge tab Hộp thư
+  }
 }
