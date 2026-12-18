@@ -1,7 +1,12 @@
-/* Form đọc dễ hơn khi không trải hết chiều ngang màn hình lớn.
-   [SỬA] 720px → 880px theo trang rộng hơn; vẫn giữ giới hạn để ô nhập không dài quá mức */
-.section {
+/* [SỬA] Cả trang (tiêu đề + các khối) là MỘT cột rộng tối đa 880px, CANH GIỮA vùng nội dung.
+   Form đọc dễ hơn khi không trải hết chiều ngang; canh giữa để màn lớn / đóng sidebar không bị lệch trái. */
+.account-page > * {
   max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section {
   padding: 24px;
 }
 
