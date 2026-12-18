@@ -34,7 +34,7 @@
         </div>
       } @else {
         <p class="mb-2 mt-0 text-[13px] text-ink-soft">{{ pageData.totalElements }} từ</p>
-        <ul class="card list-card" [class.opacity-60]="words.isLoading()">
+        <ul class="card list-card list-columns" [class.opacity-60]="words.isLoading()">
           @for (word of pageData.content; track word.id) {
             <li class="list-row items-start">
               <div class="word-col">

@@ -26,7 +26,7 @@
         </div>
       } @else {
         <p class="mb-2 mt-0 text-[13px] text-ink-soft">{{ items.length }} nghĩa</p>
-        <ul class="card list-card" [class.opacity-60]="mistakes.isLoading()">
+        <ul class="card list-card list-columns" [class.opacity-60]="mistakes.isLoading()">
           @for (m of items; track m.senseId) {
             <li class="list-row flex-nowrap items-start">
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">

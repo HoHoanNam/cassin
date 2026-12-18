@@ -1,7 +1,19 @@
 <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
 
+<!-- [SỬA] Sidebar đóng / mở được (SidebarState). Đóng: sidebar ẩn hẳn, nội dung chiếm toàn bộ bề ngang;
+     mở: về đúng layout cũ. Ẩn / hiện dựa vào <html data-sidebar> để View Transition chụp đúng ảnh "sau". -->
 <div class="shell">
-  <app-sidebar class="hidden md:block" />
+  <app-sidebar [inert]="sidebar.collapsed()" />
+
+  <!-- Nút mở lại khi sidebar đang đóng: nằm trong lề trái của vở, không đè nội dung -->
+  <button type="button" class="sidebar-open" aria-label="Hiện thanh bên" title="Hiện thanh bên (Ctrl + \)"
+    [attr.aria-hidden]="sidebar.collapsed() ? null : 'true'" [attr.tabindex]="sidebar.collapsed() ? null : -1"
+    (click)="sidebar.toggle()">
+    <app-icon name="sidebar" [size]="20" />
+    @if (stats.dueCount() > 0) {
+      <span class="due-dot" aria-hidden="true"></span>
+    }
+  </button>
 
   <div class="flex min-w-0 flex-1 flex-col">
     <header class="topbar md:hidden">

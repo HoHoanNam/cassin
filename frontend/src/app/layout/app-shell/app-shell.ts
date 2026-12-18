@@ -3,9 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { SidebarState } from '../../core/layout/sidebar-state';
 import { BadgeStore } from '../../core/state/badge.store';
 import { StudyStatsStore } from '../../core/state/study-stats.store';
 import { BadgeUnlockDialog } from '../../features/badges/badge-unlock-dialog/badge-unlock-dialog';
+import { Icon } from '../../shared/ui/icon/icon';
 import { Logo } from '../../shared/ui/logo/logo';
 import { BottomNav } from '../bottom-nav/bottom-nav';
 import { ChatWidget } from '../chat-widget/chat-widget';
@@ -24,15 +26,19 @@ import { UserMenu } from '../user-menu/user-menu';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, Logo, Sidebar, BottomNav, UserMenu, BadgeUnlockDialog, ThemeToggle, ChatWidget],
+  imports: [RouterOutlet, RouterLink, Logo, Icon, Sidebar, BottomNav, UserMenu, BadgeUnlockDialog, ThemeToggle, ChatWidget],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class AppShell {
+  protected readonly sidebar = inject(SidebarState); // [THÊM]
+  protected readonly stats = inject(StudyStatsStore); // [THÊM] chấm báo thẻ đến hạn trên nút mở sidebar
+
   constructor() {
     // Mỗi lần vào khu vực đăng nhập (kể cả đổi tài khoản), lấy lại số liệu mới nhất.
-    inject(StudyStatsStore).refresh();
+    this.stats.refresh();
 
     // [THÊM] Hỏi huy hiệu mới khi vào khung và sau MỖI lần chuyển trang trong khung.
     // Ôn thẻ / làm bài là trang tập trung (ngoài khung): học xong quay về → popup hiện đúng lúc.
@@ -44,5 +50,13 @@ export class AppShell {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe(() => badges.check());
+  }
+
+  /** [THÊM] Ctrl + \ (⌘ + \ trên Mac): đóng / mở sidebar. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (window.innerWidth >= 768 && (event.ctrlKey || event.metaKey) && event.key === '\\') {
+      event.preventDefault();
+      this.sidebar.toggle();
+    }
   }
 }

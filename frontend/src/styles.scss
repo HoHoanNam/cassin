@@ -312,6 +312,34 @@
     border-bottom: 0;
   }
 
+  /* [THÊM] Danh sách dạng dòng tự chia cột khi ĐỦ CHỖ (theo container "page" ở .page-pad):
+       < 1040px : 1 cột (như cũ)
+       ≥ 1040px : 2 cột   (vd. màn 1440px khi đóng sidebar, hoặc màn 1920px khi mở)
+       ≥ 1640px : 3 cột   (màn 2K trở lên)
+     Mỗi cột luôn ≥ ~500px nên tên + nút trong một dòng vẫn đủ chỗ, mắt không phải lia cả màn hình. */
+  @container page (min-width: 1040px) {
+    .list-card.list-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 48px;
+    }
+
+    /* 2 cột: 2 dòng cuối là dòng cuối của MỖI cột (đủ cặp: cùng hàng; lẻ: dòng áp chót là cuối cột phải) */
+    .list-card.list-columns > .list-row:nth-last-child(2) {
+      border-bottom: 0;
+    }
+  }
+
+  @container page (min-width: 1640px) {
+    .list-card.list-columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .list-card.list-columns > .list-row:nth-last-child(3) {
+      border-bottom: 0;
+    }
+  }
+
   /* ---------- Trang ---------- */
   /* [SỬA] Bỏ giới hạn 1000px + canh giữa: nội dung trải theo bề ngang màn hình, khoảng cách hai bên do .page-pad quyết định
      (cách đường kẻ đỏ 2 ô bên trái, chừa 2 ô bên phải). */
@@ -578,6 +606,9 @@
      và chừa 2 ô ở mép phải cho cân. Mép nội dung trùng đường kẻ dọc của vở. */
   .page-pad {
     padding: 40px var(--nb-gutter) 80px calc(var(--nb-margin-x) + var(--nb-gutter));
+    /* [THÊM] Container query: các khối bên trong chia cột theo bề ngang THẬT của vùng nội dung
+       (đóng sidebar → rộng hơn → thêm cột), không theo bề ngang màn hình. */
+    container: page / inline-size;
   }
 
   @media (max-width: 767px) {
@@ -595,17 +626,100 @@
   }
 }
 
-/* [THÊM] Hiệu ứng loang tròn khi đổi theme (ThemeService gắn class theme-reveal lúc đang chuyển).
+/* [SỬA] Hiệu ứng loang tròn khi đổi theme / đóng mở sidebar (core/ui/circular-reveal.ts gắn class circle-reveal).
    Tắt hiệu ứng mờ mặc định; ảnh giao diện MỚI nằm trên và được mở dần bằng clip-path từ nút bấm.
-   Chỉ áp khi đổi theme, hiệu ứng chuyển trang (withViewTransitions) vẫn giữ kiểu mờ dần mặc định. */
-html.theme-reveal::view-transition-old(root),
-html.theme-reveal::view-transition-new(root) {
+   Chỉ áp lúc đó; hiệu ứng chuyển trang (withViewTransitions) vẫn giữ kiểu mờ dần mặc định. */
+html.circle-reveal::view-transition-old(root),
+html.circle-reveal::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-html.theme-reveal::view-transition-new(root) {
+html.circle-reveal::view-transition-new(root) {
   z-index: 2;
+}
+
+/* [THÊM] Hiệu ứng đóng / mở sidebar (SidebarState gắn class sidebar-transition trong lúc chuyển).
+   Đặt tên riêng cho sidebar, vùng nội dung và nút mở lại để trình duyệt chuyển động từng phần:
+     sidebar   : trượt ra trái (đóng) / trượt vào từ trái (mở)
+     nội dung  : khung dời chỗ + đổi bề ngang; ảnh cũ (trên) mờ dần để lộ ảnh mới (dưới),
+                 cả hai giữ nguyên kích thước thật và neo góc trái trên → không kéo giãn chữ
+     phần còn lại (root): đứng yên, không mờ chéo */
+html.sidebar-transition app-sidebar {
+  view-transition-name: sidebar;
+}
+
+html.sidebar-transition main#main {
+  view-transition-name: page-content;
+}
+
+html.sidebar-transition .sidebar-open {
+  view-transition-name: sidebar-open;
+}
+
+html.sidebar-transition::view-transition-old(root),
+html.sidebar-transition::view-transition-new(root) {
+  animation: none;
+}
+
+html.sidebar-transition::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.sidebar-transition::view-transition-group(page-content) {
+  overflow: clip;
+}
+
+html.sidebar-transition::view-transition-old(page-content),
+html.sidebar-transition::view-transition-new(page-content) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+  object-position: left top;
+  mix-blend-mode: normal;
+}
+
+/* Ảnh MỚI nằm dưới, hiện sẵn; ảnh CŨ nằm trên và mờ dần → nền vở (giống nhau ở 2 ảnh) không bao giờ mờ,
+   không có nhịp chớp trắng giữa chừng; chữ cũ tan dần để lộ layout mới. */
+html.sidebar-transition::view-transition-old(page-content) {
+  z-index: 1;
+  animation: 300ms ease-out both sidebar-content-out;
+}
+
+html.sidebar-transition::view-transition-new(page-content) {
+  animation: none;
+}
+
+html.sidebar-transition::view-transition-old(sidebar) {
+  animation: 420ms cubic-bezier(0.4, 0, 0.6, 1) both sidebar-slide-out;
+}
+
+html.sidebar-transition::view-transition-new(sidebar) {
+  animation: 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both sidebar-slide-in;
+}
+
+html.sidebar-transition::view-transition-old(sidebar-open),
+html.sidebar-transition::view-transition-new(sidebar-open) {
+  animation-duration: 200ms;
+}
+
+@keyframes sidebar-slide-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sidebar-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sidebar-content-out {
+  to {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

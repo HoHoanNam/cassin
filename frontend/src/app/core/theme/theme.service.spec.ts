@@ -74,7 +74,7 @@ describe('ThemeService', () => {
     expect(theme.theme()).toBe('light'); // trạng thái mong muốn đúng ngay
     await new Promise((r) => setTimeout(r, 0)); // chờ các callback vẽ chạy hết
     expect(document.documentElement.dataset['theme']).toBe('light');
-    expect(document.documentElement.classList.contains('theme-reveal')).toBe(false);
+    expect(document.documentElement.classList.contains('circle-reveal')).toBe(false);
 
     Element.prototype.animate = animate;
   });

@@ -15,7 +15,7 @@
           </app-empty-state>
         </div>
       } @else {
-        <ul class="card list-card" [class.opacity-60]="reports.isLoading()">
+        <ul class="card list-card list-columns" [class.opacity-60]="reports.isLoading()">
           @for (report of data.content; track report.id) {
             <li class="list-row items-start">
               <div class="flex min-w-0 flex-1 flex-col gap-1">

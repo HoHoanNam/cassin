@@ -3,12 +3,74 @@
   min-height: 100dvh;
 }
 
+/* [SỬA] Sidebar đóng / mở được. Sidebar nằm trong luồng trang như cũ (mở = layout gốc);
+   đóng = ẩn hẳn → nội dung chiếm toàn bộ bề ngang. Hiệu ứng do View Transition (loang tròn) lo,
+   nên ở đây KHÔNG có transition: trạng thái đổi tức thì, ảnh trước/sau được trình duyệt chuyển mượt. */
 app-sidebar {
   width: 248px;
   flex: none;
   /* Nền trắng kéo dài hết chiều cao trang, kể cả khi nội dung dài hơn màn hình */
   background: var(--surface);
   border-right: 1px solid var(--line);
+}
+
+:host-context([data-sidebar='collapsed']) app-sidebar {
+  display: none;
+}
+
+/* Nút mở sidebar khi đang đóng: nằm trong lề trái của vở (trước đường kẻ đỏ), không đè lên nội dung */
+.sidebar-open {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 39;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  box-shadow: 0 4px 12px -6px rgb(var(--shadow-rgb) / 0.35);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+:host-context([data-sidebar='collapsed']) .sidebar-open {
+  display: grid;
+}
+
+.sidebar-open:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.sidebar-open:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-tint);
+}
+
+/* Chấm đỏ: còn thẻ đến hạn (sidebar đóng thì không thấy badge "Ôn thẻ") */
+.due-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* Điện thoại: không có sidebar (dùng thanh điều hướng dưới đáy) */
+@media (max-width: 767px) {
+  app-sidebar,
+  :host-context([data-sidebar='collapsed']) .sidebar-open {
+    display: none;
+  }
 }
 
 .topbar {
