@@ -1,0 +1,11 @@
+<form class="composer" (submit)="$event.preventDefault(); submit()">
+  <label class="sr-only" for="chat-input">Tin nhắn</label>
+  <textarea #textarea id="chat-input" class="input-box" rows="1" [attr.maxlength]="max" [placeholder]="placeholder()"
+    [disabled]="disabled()" enterkeyhint="send" (input)="onInput($event)" (keydown)="onKeydown($event)"></textarea>
+  <button type="submit" class="send" [disabled]="!canSend()" aria-label="Gửi tin nhắn" title="Gửi (Enter)">
+    <app-icon name="send" [size]="20" [strokeWidth]="2" />
+  </button>
+</form>
+@if (showCounter()) {
+  <p class="counter" [class.over]="text().length > max">{{ text().length }}/{{ max }}</p>
+}

@@ -1,0 +1,51 @@
+@if (chat.enabled()) {
+  @if (chat.open()) {
+    <section class="panel" role="dialog" aria-modal="false" aria-labelledby="chat-title">
+      <header class="head">
+        <div class="avatar" aria-hidden="true">
+          <app-logo [size]="26" [showWordmark]="false" />
+          <span class="dot" [class.online]="chat.adminOnline() && chat.connection() === 'connected'"></span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 id="chat-title" class="title">Cassin hỗ trợ</h2>
+          <p class="status" [class.warn]="chat.connection() !== 'connected'">{{ statusText() }}</p>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Đóng khung chat" (click)="close()">
+          <app-icon name="close" [size]="20" />
+        </button>
+      </header>
+
+      <app-chat-thread class="thread" label="Tin nhắn với Cassin hỗ trợ" [bubbles]="chat.bubbles()"
+        [seenMessageId]="chat.seenMessageId()" [typing]="chat.adminTyping()" [hasMore]="chat.hasMore()"
+        [loadingOlder]="chat.loadingOlder()" (loadOlder)="chat.loadOlder()" (retry)="chat.retry($event)">
+        @if (chat.loaded() && chat.bubbles().length === 0) {
+          <div chatEmpty class="welcome">
+            <p class="welcome-title">Chào bạn 👋</p>
+            <p class="welcome-text">Bạn cần hỗ trợ gì về Cassin? Nhắn cho tụi mình, tụi mình sẽ trả lời sớm nhất có thể.</p>
+            <div class="chips">
+              @for (question of suggestions; track question) {
+                <button type="button" class="chip" (click)="chat.send(question)">{{ question }}</button>
+              }
+            </div>
+          </div>
+        }
+      </app-chat-thread>
+
+      <app-chat-composer class="composer" [disabled]="chat.connection() !== 'connected'"
+        [placeholder]="chat.connection() === 'connected' ? 'Nhập tin nhắn...' : 'Đang kết nối...'"
+        (send)="chat.send($event)" (typing)="chat.typing()" />
+    </section>
+  }
+
+  <button #fab type="button" class="fab" [class.is-open]="chat.open()" [attr.aria-expanded]="chat.open()"
+    [attr.aria-label]="chat.open() ? 'Đóng khung chat' : 'Liên hệ Cassin' + (chat.unread() ? ', ' + chat.unread() + ' tin chưa đọc' : '')"
+    (click)="chat.toggle()">
+    <span class="fab-icon"><app-icon [name]="chat.open() ? 'close' : 'chat'" [size]="26" [strokeWidth]="1.9" /></span>
+    @if (!chat.open()) {
+      <span class="fab-label">Liên hệ</span>
+    }
+    @if (chat.unread() > 0 && !chat.open()) {
+      <span class="badge" aria-hidden="true">{{ unreadLabel() }}</span>
+    }
+  </button>
+}

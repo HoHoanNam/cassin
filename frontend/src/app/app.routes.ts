@@ -10,7 +10,7 @@ import { quizLeaveGuard } from './features/quiz/quiz-leave.guard';
  *   Khách (chưa đăng nhập)        : /  /login  /register  /verify-email
  *   Khu vực học (có sidebar)      : /today /decks /decks/:deckId /library /scan /practice /mistakes /grammar /grammar/:topicId
  *                                   /quiz-history /quiz/:attemptId/result /account /reports /achievements
- *   Quản trị (chỉ ADMIN)          : /admin  /admin/decks(/:deckId)  /admin/grammar(/:topicId)  /admin/reports  /admin/passages
+ *   Quản trị (chỉ ADMIN)          : /admin  /admin/decks(/:deckId)  /admin/grammar(/:topicId)  /admin/reports  /admin/passages  /admin/inbox
  *   Chế độ tập trung (không menu) : /review  /decks/:deckId/review  /grammar/:topicId/quiz  /practice/session
  *                                   /reading/:passageId                                        [THÊM] làm bài đọc
  *   [THÊM] Đọc hiểu (có sidebar)  : /reading  /reading/attempts/:attemptId/result
@@ -236,6 +236,12 @@ export const routes: Routes = [
             path: 'reports',
             title: 'Báo lỗi nội dung | Quản trị Cassin',
             loadComponent: () => import('./features/admin/admin-reports-page').then((m) => m.AdminReportsPage),
+          },
+          // [THÊM] Chat tư vấn: hộp thư trả lời học viên
+          {
+            path: 'inbox',
+            title: 'Hộp thư | Quản trị Cassin',
+            loadComponent: () => import('./features/admin/admin-inbox/admin-inbox-page').then((m) => m.AdminInboxPage),
           },
         ],
       },

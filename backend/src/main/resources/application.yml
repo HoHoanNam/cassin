@@ -107,6 +107,9 @@ cassin:
     sender-email: ${MAIL_SENDER_EMAIL:no-reply@cassin.local}
     sender-name: ${MAIL_SENDER_NAME:Cassin}
   # [THÊM] Đăng nhập bằng Google. GOOGLE_CLIENT_ID trống = tắt (frontend ẩn nút).
+  # [THÊM] Chat tư vấn: trang web được phép mở WebSocket tới /ws (phân tách bằng dấu phẩy).
+  chat:
+    allowed-origins: ${CHAT_ALLOWED_ORIGINS:http://localhost:4200}
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
   admin:

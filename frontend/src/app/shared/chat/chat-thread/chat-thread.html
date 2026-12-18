@@ -1,0 +1,44 @@
+<div class="scroller" #scroller role="log" aria-live="polite" [attr.aria-label]="label()">
+  @if (hasMore()) {
+    <div class="older">
+      <button type="button" class="older-btn" [disabled]="loadingOlder()" (click)="loadOlder.emit()">
+        {{ loadingOlder() ? 'Đang tải...' : 'Xem tin cũ hơn' }}
+      </button>
+    </div>
+  }
+
+  <ng-content select="[chatEmpty]" />
+
+  @for (row of rows(); track row.bubble.clientId ?? row.bubble.id) {
+    @if (row.dayLabel) {
+      <div class="day" role="separator"><span>{{ row.dayLabel }}</span></div>
+    }
+    <div class="row" [class.mine]="row.mine" [class.group-end]="row.groupEnd">
+      <div class="bubble" [class.is-sending]="row.bubble.status === 'sending'"
+        [class.is-failed]="row.bubble.status === 'failed'">{{ row.bubble.body }}</div>
+      @if (row.bubble.status === 'failed') {
+        <p class="meta failed">
+          Chưa gửi được.
+          <button type="button" class="retry" (click)="retry.emit(row.bubble.clientId!)">Thử lại</button>
+        </p>
+      } @else if (row.groupEnd || row.bubble.id === seenMessageId()) {
+        <p class="meta">
+          @if (row.bubble.status === 'sending') {
+            Đang gửi...
+          } @else {
+            <time [attr.datetime]="row.bubble.createdAt">{{ row.time }}</time>
+            @if (row.mine && row.bubble.id === seenMessageId()) {
+              <span class="seen"> · Đã xem</span>
+            }
+          }
+        </p>
+      }
+    </div>
+  }
+
+  @if (typing()) {
+    <div class="row typing-row" aria-label="Đang soạn tin">
+      <div class="bubble typing" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  }
+</div>

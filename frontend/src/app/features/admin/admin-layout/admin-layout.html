@@ -13,6 +13,10 @@
         @if (tab.showOpenReports && openReports.value() > 0) {
           <span class="badge" [attr.aria-label]="openReports.value() + ' báo lỗi đang chờ'">{{ openReports.value() }}</span>
         }
+        <!-- [THÊM] -->
+        @if (tab.showInboxUnread && inbox.unreadTotal() > 0) {
+          <span class="badge" [attr.aria-label]="inbox.unreadTotal() + ' tin nhắn chưa đọc'">{{ inbox.unreadTotal() }}</span>
+        }
       </a>
     }
   </nav>
