@@ -78,8 +78,18 @@ export class ChatComposer {
     element.focus();
   }
 
+  /**
+   * [SỬA] Cao theo nội dung, tối đa 5 dòng; chỉ hiện thanh cuộn khi đã chạm 5 dòng.
+   * scrollHeight KHÔNG gồm viền, còn height (box-sizing: border-box) thì gồm: phải cộng viền vào,
+   * thiếu 3px là textarea tràn và hiện thanh cuộn.
+   */
   private autosize(element: HTMLTextAreaElement): void {
+    const style = getComputedStyle(element);
+    const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+    const max = parseFloat(style.maxHeight);
     element.style.height = 'auto';
-    element.style.height = `${element.scrollHeight}px`;
+    const wanted = element.scrollHeight + borders;
+    element.style.height = `${Math.min(wanted, max)}px`;
+    element.style.overflowY = wanted > max ? 'auto' : 'hidden';
   }
 }
