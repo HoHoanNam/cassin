@@ -21,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Luyện tập', icon: 'target', link: '/practice' },
   { label: 'Ngữ pháp', icon: 'grammar', link: '/grammar' },
   { label: 'Đọc hiểu', icon: 'book', link: '/reading', desktopOnly: true }, // [THÊM]
+  { label: 'Luyện nghe', icon: 'headphones', link: '/listening', desktopOnly: true }, // [THÊM]
   { label: 'Lịch sử', icon: 'history', link: '/quiz-history', desktopOnly: true },
   { label: 'Thành tích', icon: 'trophy', link: '/achievements', desktopOnly: true }, // [THÊM] huy hiệu
 ];

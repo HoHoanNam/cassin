@@ -36,6 +36,7 @@ export class AdminLayout {
     { label: 'Bộ từ hệ thống', short: 'Bộ từ', icon: 'decks', link: '/admin/decks', exact: false },
     { label: 'Ngữ pháp', short: 'Ngữ pháp', icon: 'grammar', link: '/admin/grammar', exact: false },
     { label: 'Bài đọc', short: 'Bài đọc', icon: 'book', link: '/admin/passages', exact: false }, // [THÊM]
+    { label: 'Bài nghe', short: 'Nghe', icon: 'headphones', link: '/admin/listening', exact: false }, // [THÊM]
     // [THÊM]
     { label: 'Báo lỗi', short: 'Báo lỗi', icon: 'flag', link: '/admin/reports', exact: false, showOpenReports: true },
     // [THÊM] Chat tư vấn

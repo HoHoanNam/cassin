@@ -1,0 +1,76 @@
+<a routerLink="/admin/listening" class="inline-flex items-center gap-1.5 text-sm font-semibold no-underline">
+  <app-icon name="arrow-left" [size]="18" /> Bài nghe
+</a>
+
+@if (item.hasValue()) {
+  @let e = item.value();
+  <section class="card mt-4 p-5 sm:p-7">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <app-level-badge [level]="e.level" />
+      <span class="chip">{{ kindLabel[e.kind] }}</span>
+      @if (e.topic) { <span class="chip">{{ e.topic }}</span> }
+      <span class="chip" [class.text-brand]="e.status === 'PUBLISHED'">{{ statusLabel[e.status] }}</span>
+      @if (e.slug) { <code class="text-[13px] text-ink-soft">{{ e.slug }}</code> }
+    </div>
+    <h1 class="page-title mt-3">{{ e.title }}</h1>
+    <p class="m-0 mt-1 text-[13px] text-ink-soft">
+      {{ formatSeconds(e.durationSeconds) }} · {{ (e.audioBytes / 1024).toFixed(0) }} KB · {{ e.attempts }} lượt nộp
+    </p>
+    <app-audio-player class="mt-5 block" [src]="e.audioUrl" [durationHint]="e.durationSeconds" />
+
+    <div class="mt-5 flex flex-wrap gap-2.5">
+      @if (e.status !== 'PUBLISHED') {
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="publish()">Publish</button>
+      } @else {
+        <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="archive()">Lưu trữ (ẩn bài)</button>
+      }
+      <button type="button" class="btn btn-ghost text-danger" [disabled]="busy() || e.attempts > 0"
+        [title]="e.attempts > 0 ? 'Bài đã có người làm: chỉ lưu trữ được' : ''" (click)="confirmDelete.set(true)">
+        <app-icon name="trash" [size]="16" /> Xóa
+      </button>
+    </div>
+  </section>
+
+  <div class="detail-grid mt-5">
+    <section class="card p-5 sm:p-6" aria-labelledby="script-heading">
+      <h2 id="script-heading" class="section-title">Kịch bản</h2>
+      <div class="mt-3 flex flex-col gap-2.5">
+        @for (line of e.script; track $index) {
+          <p class="m-0 leading-relaxed"><span class="speaker">{{ line.speaker }}</span> {{ line.text }}</p>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="questions-heading">
+      <h2 id="questions-heading" class="section-title">Câu hỏi</h2>
+      <ol class="m-0 mt-3 flex list-none flex-col gap-3 p-0">
+        @for (q of e.questions; track q.id) {
+          <li class="card p-5">
+            <p class="m-0 font-semibold">Câu {{ q.position + 1 }}. {{ q.prompt }}</p>
+            @if (q.type === 'MCQ') {
+              <ul class="options">
+                @for (o of q.options; track $index) {
+                  <li [class.correct]="o.correct">{{ letters[$index] }}. {{ o.content }} @if (o.correct) { <app-icon name="check" [size]="14" [strokeWidth]="2.6" /> }</li>
+                }
+              </ul>
+            } @else {
+              <p class="m-0 mt-2 text-[14px]">
+                <span class="text-ink-soft">{{ instruction(q.answerKind!, q.maxWords) }} · Đáp án:</span>
+                <b>{{ q.acceptedAnswers.join(' / ') }}</b>
+              </p>
+            }
+            <p class="m-0 mt-2 text-[13px] text-ink-soft">Bằng chứng: “{{ q.evidence }}”</p>
+            <p class="m-0 mt-1 text-[14px]">{{ q.explanation }}</p>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+} @else if (item.error()) {
+  <div class="card mt-4"><app-error-state title="Không tải được bài nghe" (retry)="item.reload()" /></div>
+} @else {
+  <div class="mt-4"><app-skeleton variant="card" /></div>
+}
+
+<app-confirm-dialog [open]="confirmDelete()" title="Xóa bài nghe này?" message="Xóa cả file audio. Không hoàn tác được."
+  confirmLabel="Xóa" cancelLabel="Hủy" [busy]="busy()" (cancelled)="confirmDelete.set(false)" (confirmed)="remove()" />

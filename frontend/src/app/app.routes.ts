@@ -15,6 +15,7 @@ import { quizLeaveGuard } from './features/quiz/quiz-leave.guard';
  *                                   /reading/:passageId                                        [THÊM] làm bài đọc
  *   [THÊM] Đọc hiểu (có sidebar)  : /reading  /reading/attempts/:attemptId/result
  *   [THÊM] Quản trị bài đọc       : /admin/passages  /admin/passages/new  /admin/passages/:passageId
+ *   [THÊM] Luyện nghe             : /listening (có sidebar) · /listening/:exerciseId (tập trung) · /admin/listening(/:id)
  */
 export const routes: Routes = [
   {
@@ -83,6 +84,13 @@ export const routes: Routes = [
     title: 'Làm bài đọc | Cassin',
     canActivate: [authGuard],
     loadComponent: () => import('./features/reading/reading-attempt-page').then((m) => m.ReadingAttemptPage),
+  },
+  {
+    // [THÊM] Làm một bài nghe; nộp xong xem kết quả ngay trên trang, "Bài tiếp theo" đổi :exerciseId
+    path: 'listening/:exerciseId',
+    title: 'Luyện nghe | Cassin',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/listening/listening-exercise-page').then((m) => m.ListeningExercisePage),
   },
 
   // ---------- Khu vực học: có sidebar / thanh dưới đáy ----------
@@ -155,6 +163,13 @@ export const routes: Routes = [
         path: 'reading/attempts/:attemptId/result',
         title: 'Kết quả bài đọc | Cassin',
         loadComponent: () => import('./features/reading/reading-result-page').then((m) => m.ReadingResultPage),
+      },
+      // [THÊM] Luyện nghe
+      {
+        path: 'listening',
+        data: PRELOAD,
+        title: 'Luyện nghe | Cassin',
+        loadComponent: () => import('./features/listening/listening-page').then((m) => m.ListeningPage),
       },
       {
         path: 'quiz-history',
@@ -230,6 +245,18 @@ export const routes: Routes = [
             path: 'passages/:passageId',
             title: 'Soạn bài đọc | Quản trị Cassin',
             loadComponent: () => import('./features/admin/admin-passage-page').then((m) => m.AdminPassagePage),
+          },
+          // [THÊM] Luyện nghe
+          {
+            path: 'listening',
+            title: 'Bài nghe | Quản trị Cassin',
+            loadComponent: () => import('./features/admin/admin-listening/admin-listening-page').then((m) => m.AdminListeningPage),
+          },
+          {
+            path: 'listening/:exerciseId',
+            title: 'Bài nghe | Quản trị Cassin',
+            loadComponent: () =>
+              import('./features/admin/admin-listening/admin-listening-detail-page').then((m) => m.AdminListeningDetailPage),
           },
           // [THÊM]
           {

@@ -1,0 +1,34 @@
+@let q = question();
+<fieldset class="m-0 border-0 p-0">
+  <legend class="w-full">
+    <span class="hand block text-lg text-ink-soft">Câu {{ q.position + 1 }}</span>
+    @if (q.type === 'BLANK') {
+      <span class="mt-1 block text-[17px] font-semibold leading-relaxed">
+        {{ blankParts().before }}<input class="blank-input" type="text" [value]="answer()?.text ?? ''" [maxLength]="maxText"
+          autocomplete="off" spellcheck="false" [attr.aria-label]="'Điền vào chỗ trống câu ' + (q.position + 1)"
+          [attr.aria-invalid]="blankWarning() ? true : null" (input)="typeText($event)" />{{ blankParts().after }}
+      </span>
+    } @else {
+      <span class="mt-1 block text-[17px] font-semibold leading-relaxed">{{ q.prompt }}</span>
+    }
+  </legend>
+
+  @if (q.type === 'MCQ') {
+    <div class="mt-4 flex flex-col gap-2.5">
+      @for (option of q.options; track $index) {
+        <label class="option" [class.option-selected]="answer()?.choice === $index">
+          <input type="radio" class="sr-only" [name]="'q-' + q.id" [checked]="answer()?.choice === $index" (change)="choose($index)" />
+          <span class="letter" aria-hidden="true">{{ letters[$index] }}</span>
+          <span class="flex-1">{{ option }}</span>
+        </label>
+      }
+    </div>
+  } @else {
+    <p class="instruction mt-3">
+      <span class="font-semibold">{{ q.instruction }}</span>
+      @if (blankWarning(); as warning) {
+        <span class="warning" role="status"><app-icon name="alert" [size]="15" /> {{ warning }}</span>
+      }
+    </p>
+  }
+</fieldset>

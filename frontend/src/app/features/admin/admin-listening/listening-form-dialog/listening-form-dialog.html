@@ -1,0 +1,67 @@
+<app-modal [open]="open()" title="Thêm bài nghe" (closed)="close()">
+  <form class="mt-5 flex flex-col gap-4" (submit)="$event.preventDefault(); submit()" novalidate>
+    @if (error(); as message) {
+      <div class="form-alert form-alert-error" role="alert">{{ message }}</div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <label class="field">
+        <span class="label">Loại bài</span>
+        <select class="input" [value]="kind()" (change)="kind.set($any(value($event)))">
+          @for (k of kinds; track k) { <option [value]="k" [selected]="k === kind()">{{ kindLabel[k] }}</option> }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Trình độ</span>
+        <select class="input" [value]="level()" (change)="level.set($any(value($event)))">
+          @for (l of levels; track l) { <option [value]="l" [selected]="l === level()">{{ l }}</option> }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Mã bài (tùy chọn)</span>
+        <input class="input" type="text" placeholder="b1-c21" maxlength="40" [value]="slug()" (input)="slug.set(value($event))" />
+      </label>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <label class="field">
+        <span class="label">Tiêu đề</span>
+        <input class="input" type="text" maxlength="150" placeholder="Changing a dentist appointment" [value]="title()" (input)="title.set(value($event))" />
+      </label>
+      <label class="field">
+        <span class="label">Chủ đề {{ kind() === 'TOPIC' ? '' : '(tùy chọn)' }}</span>
+        <input class="input" type="text" maxlength="60" placeholder="Health" [value]="topic()" (input)="topic.set(value($event))" />
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="label">File MP3</span>
+      <input class="input" type="file" accept="audio/mpeg,.mp3" (change)="pickFile($event)" />
+      <span class="field-hint">
+        {{ kind() === 'CLIP' ? 'Tối đa 30 giây' : '60–120 giây' }}, file ≤ {{ limits().maxBytes / 1024 }} KB. Nên dùng MP3 mono 24 kHz 48 kbps.
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="label">Kịch bản</span>
+      <textarea class="input mono" rows="6" placeholder="Receptionist: Good morning, Smile Dental.&#10;Patient: Hi, I need to change my appointment."
+        [value]="script()" (input)="script.set(value($event))"></textarea>
+      <span class="field-hint">Mỗi dòng một lượt lời: “Người nói: lời thoại”. Học viên chỉ thấy kịch bản sau khi nộp.</span>
+    </label>
+
+    <label class="field">
+      <span class="label">Câu hỏi (JSON, {{ limits().questions }} câu)</span>
+      <textarea class="input mono" rows="12" spellcheck="false" [value]="questions()" (input)="questions.set(value($event))"></textarea>
+      <span class="field-hint">MCQ: 3–4 lựa chọn, đúng một lựa chọn đúng. BLANK: đề có “____”, answerKind WORDS / NUMBER / WORDS_AND_OR_NUMBER. evidence phải chép nguyên văn từ kịch bản.</span>
+    </label>
+
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" [checked]="publish()" (change)="publish.set($any($event.target).checked)" /> Publish ngay (học viên thấy luôn)
+    </label>
+
+    <div class="flex justify-end gap-2.5">
+      <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="close()">Hủy</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Đang tải lên...' : 'Tạo bài nghe' }}</button>
+    </div>
+  </form>
+</app-modal>

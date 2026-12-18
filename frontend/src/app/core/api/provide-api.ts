@@ -7,6 +7,7 @@ import { MockAuthApi } from '../mock/mock-auth.api';
 import { MockDeckApi } from '../mock/mock-deck.api';
 import { MockGrammarApi } from '../mock/mock-grammar.api';
 import { MockLibraryApi } from '../mock/mock-library.api';
+import { MockListeningApi } from '../mock/mock-listening.api';
 import { MockPassageApi } from '../mock/mock-passage.api';
 import { MockPracticeApi } from '../mock/mock-practice.api';
 import { MockQuizApi } from '../mock/mock-quiz.api';
@@ -22,6 +23,7 @@ import { BadgeApi } from './badge.api';
 import { DeckApi } from './deck.api';
 import { GrammarApi } from './grammar.api';
 import { LibraryApi } from './library.api';
+import { ListeningApi } from './listening.api';
 import { HttpAccountApi } from './http/http-account.api';
 import { HttpAdminApi } from './http/http-admin.api';
 import { HttpAuthApi } from './http/http-auth.api';
@@ -29,6 +31,7 @@ import { HttpBadgeApi } from './http/http-badge.api';
 import { HttpDeckApi } from './http/http-deck.api';
 import { HttpGrammarApi } from './http/http-grammar.api';
 import { HttpLibraryApi } from './http/http-library.api';
+import { HttpListeningApi } from './http/http-listening.api';
 import { HttpPassageApi } from './http/http-passage.api';
 import { HttpPracticeApi } from './http/http-practice.api';
 import { HttpQuizApi } from './http/http-quiz.api';
@@ -68,6 +71,7 @@ export function provideApi(useMock: boolean): EnvironmentProviders {
         { provide: SessionApi, useClass: MockSessionApi }, // [THÊM]
         { provide: PassageApi, useClass: MockPassageApi }, // [THÊM] bài đọc hiểu
         { provide: BadgeApi, useClass: MockBadgeApi }, // [THÊM] huy hiệu
+        { provide: ListeningApi, useClass: MockListeningApi }, // [THÊM] luyện nghe
       ]
     : [
         { provide: AuthApi, useClass: HttpAuthApi },
@@ -85,6 +89,7 @@ export function provideApi(useMock: boolean): EnvironmentProviders {
         { provide: SessionApi, useClass: HttpSessionApi }, // [THÊM]
         { provide: PassageApi, useClass: HttpPassageApi }, // [THÊM] bài đọc hiểu
         { provide: BadgeApi, useClass: HttpBadgeApi }, // [THÊM] huy hiệu
+        { provide: ListeningApi, useClass: HttpListeningApi }, // [THÊM] luyện nghe
       ];
   return makeEnvironmentProviders(providers);
 }

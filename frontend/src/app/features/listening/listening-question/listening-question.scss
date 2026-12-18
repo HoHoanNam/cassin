@@ -1,0 +1,89 @@
+/* [THÊM] Cùng kiểu với câu hỏi đọc hiểu (reading-question.scss), bỏ phần True/False/Not Given và gợi ý */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--field);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.option:hover {
+  border-color: var(--ink-soft);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.option-selected {
+  border-color: var(--brand);
+  background: var(--brand-wash);
+}
+
+.letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1.5px solid var(--field);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.option-selected .letter {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-accent); /* [SỬA] */
+}
+
+/* Ô điền từ nằm ngay trong câu, như chỗ trống trên đề giấy */
+.blank-input {
+  width: 9.5em;
+  max-width: 100%;
+  margin: 0 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-bottom: 2px solid var(--ink-soft);
+  background: var(--brand-wash);
+  color: var(--brand-dark);
+  font: inherit;
+  text-align: center;
+}
+
+.blank-input:focus {
+  outline: none;
+  border-bottom-color: var(--brand);
+}
+
+.blank-input[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+}
+
+.instruction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger-dark);
+  letter-spacing: 0;
+}

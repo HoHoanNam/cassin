@@ -1,0 +1,72 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="page-title">Bài nghe</h1>
+    <p class="mt-1 text-ink-soft">
+      Nghe nhanh: ≤ 30 giây, 1 câu, file ≤ 256 KB · Theo chủ đề: 60–120 giây, 5 câu, file ≤ 1 MB. Định dạng chuẩn MP3 mono 24 kHz 48 kbps.
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="creating.set(true)">
+    <app-icon name="plus" [size]="18" [strokeWidth]="2" /> Thêm bài nghe
+  </button>
+</div>
+
+<div class="filters mt-6">
+  <label class="field">
+    <span class="label">Trình độ</span>
+    <select class="input" (change)="pick(level, $event)">
+      <option value="">Tất cả</option>
+      @for (l of levels; track l) { <option [value]="l">{{ l }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span class="label">Loại</span>
+    <select class="input" (change)="pick(kind, $event)">
+      <option value="">Tất cả</option>
+      @for (k of kinds; track k) { <option [value]="k">{{ kindLabel[k] }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span class="label">Trạng thái</span>
+    <select class="input" (change)="pick(status, $event)">
+      <option value="">Tất cả</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ statusLabel[s] }}</option> }
+    </select>
+  </label>
+</div>
+
+<div class="mt-5">
+  @if (items.hasValue()) {
+    @let data = items.value();
+    @if (data.length === 0) {
+      <div class="card">
+        <app-empty-state icon="headphones" title="Chưa có bài nghe nào ở đây"
+          description="Nạp cả bộ bằng lệnh node scripts/load-dataset.mjs --only listening, hoặc thêm từng bài.">
+          <button type="button" class="btn btn-primary" (click)="creating.set(true)">Thêm bài nghe</button>
+        </app-empty-state>
+      </div>
+    } @else {
+      <p class="m-0 mb-2 text-[13px] text-ink-soft">{{ data.length }} bài</p>
+      <ul class="card list-card list-columns" [class.opacity-60]="items.isLoading()">
+        @for (e of data; track e.id) {
+          <li class="list-row flex-nowrap">
+            <app-level-badge [level]="e.level" />
+            <a class="min-w-0 flex-1 text-ink no-underline" [routerLink]="['/admin/listening', e.id]">
+              <span class="block truncate font-semibold hover:underline">{{ e.title }}</span>
+              <span class="text-[13px] text-ink-soft">
+                {{ kindLabel[e.kind] }}@if (e.topic) { · {{ e.topic }} } · {{ formatSeconds(e.durationSeconds) }} · {{ kb(e.audioBytes) }}
+                · {{ e.attempts }} lượt nộp @if (e.slug) { · <code>{{ e.slug }}</code> }
+              </span>
+            </a>
+            <span class="chip" [class.font-semibold]="e.status === 'PUBLISHED'" [class.text-brand]="e.status === 'PUBLISHED'">{{ statusLabel[e.status] }}</span>
+          </li>
+        }
+      </ul>
+    }
+  } @else if (items.error()) {
+    <div class="card"><app-error-state title="Không tải được bài nghe" (retry)="items.reload()" /></div>
+  } @else {
+    <app-skeleton [rows]="5" />
+  }
+</div>
+
+<app-listening-form-dialog [open]="creating()" (closed)="creating.set(false)" (created)="created($event)" />
