@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Nạp dataset (ngữ pháp, đọc hiểu, bộ từ) vào Cassin qua ADMIN API.
+ * Nạp dataset (ngữ pháp, đọc hiểu, bộ từ, luyện nghe) vào Cassin qua ADMIN API.
  *
  *   node scripts/load-dataset.mjs --dry-run                       # chỉ kiểm tra file, không gọi API
  *   node scripts/load-dataset.mjs --email admin@x.com --password ...
@@ -11,7 +11,7 @@
  *   --api        địa chỉ backend            (CASSIN_API, mặc định http://localhost:8080)
  *   --email      tài khoản admin            (CASSIN_ADMIN_EMAIL)
  *   --password   mật khẩu admin             (CASSIN_ADMIN_PASSWORD)
- *   --only       grammar,reading,vocab      (mặc định: cả 3)
+ *   --only       grammar,reading,vocab,listening   (mặc định: cả 4)
  *   --dry-run    kiểm tra dữ liệu rồi dừng
  *
  * Vì sao gọi API mà không ghi thẳng SQL / Flyway?
@@ -22,6 +22,8 @@
  * Chạy lại nhiều lần an toàn (idempotent):
  *   grammar : khớp chủ đề theo TIÊU ĐỀ → cập nhật lý thuyết, chỉ thêm câu hỏi chưa có (so nội dung câu)
  *   reading : khớp bài theo TIÊU ĐỀ → đã có thì bỏ qua; chưa có thì tạo + publish
+ *   listening: khớp bài theo "id" của dataset (slug) → đã có thì bỏ qua; chưa có audio thì bỏ qua
+ *             (audio sinh bằng scripts/generate-listening-audio.py, xem docs/listening.md)
  *   vocab   : khớp bộ hệ thống theo TÊN; từ đã có trong bộ thì bỏ qua; từ hệ thống đã tồn tại
  *             (409 WORD_EXISTS) thì GẮN từ có sẵn vào bộ thay vì tạo trùng
  *
@@ -37,7 +39,7 @@ const args = parseArgs(process.argv.slice(2));
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = resolve(args.dir ?? join(ROOT, 'dataset'));
 const API = (args.api ?? process.env.CASSIN_API ?? 'http://localhost:8080').replace(/\/$/, '');
-const ONLY = new Set((args.only ?? 'grammar,reading,vocab').split(',').map((s) => s.trim()));
+const ONLY = new Set((args.only ?? 'grammar,reading,vocab,listening').split(',').map((s) => s.trim()));
 const DRY_RUN = Boolean(args['dry-run']);
 
 function parseArgs(argv) {
@@ -69,6 +71,25 @@ const LIMITS = {
   term: 100, phonetic: 100, senses: 10, definition: 255, examples: 5, example: 500,
   deckName: 100, deckDescription: 500,
   minTokens: 5, maxTokens: 15, // PracticeService: câu dùng cho Xếp câu
+};
+
+// [THÊM] Luyện nghe. Giới hạn audio khớp ListeningRules (backend):
+//   CLIP  (nghe nhanh, 1 câu hỏi)  : ≤ 30 giây, file ≤ 256 KB
+//   TOPIC (nghe theo chủ đề, 5 câu): 60–120 giây, file ≤ 1 MB
+//   Định dạng chuẩn: MP3 mono, 24 kHz, 48 kbps (≈ 6 KB mỗi giây)
+const LISTENING = {
+  speakers: ['W1', 'W2', 'M1', 'M2', 'N'],
+  options: [3, 4],
+  clipsPerLevel: 20,
+  topicQuestions: 5,
+  clipSeconds: 30,
+  topicSeconds: [60, 120],
+  clipBytes: 256 * 1024,
+  topicBytes: 1024 * 1024,
+  // Số từ của kịch bản: ước lượng trước khi có audio (giọng đọc chậm hơn ở trình độ thấp)
+  clipWords: { min: 18, max: { A1: 50, A2: 55, B1: 60, B2: 65, C1: 70, C2: 70 } },
+  topicWords: { min: 140, max: { A1: 210, A2: 220, B1: 240, B2: 260, C1: 270, C2: 270 } },
+  title: 150, speakerName: 40, line: 1000, prompt: 500,
 };
 
 // ============================== đọc file ==============================
@@ -264,6 +285,111 @@ function checkVocab(file, r, seenTerms) {
   return stats;
 }
 
+// [THÊM] Luyện nghe: dataset/listening/<LEVEL>.json = { level, clips: [...], sets: [...] }
+function listeningScript(item) {
+  return (item.script ?? []).map((l) => l.text ?? '').join('\n');
+}
+
+function checkListeningQuestion(q, script, aq, r, stats) {
+  stats[q.type] = (stats[q.type] ?? 0) + 1;
+  if (isBlank(q.prompt) || tooLong(q.prompt, LISTENING.prompt)) r.error(aq, 'đề trống hoặc quá dài');
+  if (isBlank(q.explanation)) r.error(aq, 'thiếu giải thích');
+  if (isBlank(q.evidence)) r.error(aq, 'thiếu câu bằng chứng');
+  else if (!script.includes(q.evidence.trim())) r.error(aq, `bằng chứng không có NGUYÊN VĂN trong kịch bản: "${q.evidence}"`);
+  if (q.type === 'MCQ') {
+    const n = Array.isArray(q.options) ? q.options.length : 0;
+    if (!LISTENING.options.includes(n)) r.error(aq, 'MCQ cần 3 hoặc 4 lựa chọn');
+    else {
+      if (new Set(q.options.map((o) => o.trim().toLowerCase())).size !== n) r.error(aq, 'các lựa chọn bị trùng');
+      if (q.options.some((o) => isBlank(o) || tooLong(o, LIMITS.option))) r.error(aq, 'lựa chọn trống hoặc quá dài');
+    }
+    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= n) r.error(aq, '"answer" phải là chỉ số của một lựa chọn');
+  } else if (q.type === 'BLANK') {
+    if ((q.prompt ?? '').split(BLANK).length !== 2) r.error(aq, `đề phải có đúng MỘT chỗ trống ${BLANK}`);
+    if (!ANSWER_KINDS.includes(q.answerKind)) r.error(aq, `answerKind phải là ${ANSWER_KINDS.join(' / ')}`);
+    if (q.answerKind === 'NUMBER' ? q.maxWords != null : !(q.maxWords >= 1 && q.maxWords <= 3)) {
+      r.error(aq, 'maxWords: 1–3 (bỏ trống khi answerKind = NUMBER)');
+    }
+    const answers = q.answers ?? [];
+    if (answers.length === 0 || answers.length > LIMITS.accepted) r.error(aq, `cần 1–${LIMITS.accepted} đáp án`);
+    if (new Set(answers.map((a) => a.trim().toLowerCase())).size !== answers.length) r.error(aq, 'hai đáp án trùng nhau');
+    for (const a of answers) {
+      if (tooLong(a, LIMITS.answer)) r.error(aq, `đáp án "${a}" quá dài`);
+      const problem = ANSWER_KINDS.includes(q.answerKind) ? blankFormatProblem(q.answerKind, q.maxWords, a) : null;
+      if (problem) r.error(aq, `đáp án "${a}" ${problem}`);
+    }
+  } else {
+    r.error(aq, 'type phải là MCQ / BLANK');
+  }
+}
+
+function checkListeningItem(item, kind, level, at, r, stats, ids) {
+  const idPattern = new RegExp(`^${level.toLowerCase()}-${kind === 'CLIP' ? 'c' : 't'}\\d{2}$`);
+  if (!idPattern.test(item.id ?? '')) r.error(at, `id phải dạng ${level.toLowerCase()}-${kind === 'CLIP' ? 'c' : 't'}01`);
+  if (ids.has(item.id)) r.error(at, `trùng id ${item.id}`);
+  ids.add(item.id);
+  if (isBlank(item.title) || tooLong(item.title, LISTENING.title)) r.error(at, 'tiêu đề trống hoặc quá dài');
+  if (kind === 'TOPIC' && isBlank(item.topic)) r.error(at, 'bài theo chủ đề phải có "topic"');
+  const lines = item.script ?? [];
+  if (lines.length === 0) r.error(at, 'thiếu kịch bản (script)');
+  for (const [i, l] of lines.entries()) {
+    if (!LISTENING.speakers.includes(l.speaker)) r.error(at, `dòng ${i + 1}: speaker phải là ${LISTENING.speakers.join(' / ')}`);
+    if (isBlank(l.text) || tooLong(l.text, LISTENING.line)) r.error(at, `dòng ${i + 1}: lời thoại trống hoặc quá dài`);
+  }
+  for (const [key, name] of Object.entries(item.speakers ?? {})) {
+    if (!LISTENING.speakers.includes(key)) r.error(at, `speakers: "${key}" không hợp lệ`);
+    if (isBlank(name) || tooLong(name, LISTENING.speakerName)) r.error(at, `speakers.${key}: tên trống hoặc quá dài`);
+  }
+  const script = listeningScript(item);
+  const count = script.trim() ? words(script) : 0;
+  const budget = kind === 'CLIP' ? LISTENING.clipWords : LISTENING.topicWords;
+  if (count < budget.min || count > budget.max[level]) {
+    r.error(at, `kịch bản ${count} từ, cần ${budget.min}–${budget.max[level]} từ (${kind === 'CLIP' ? '≤ 30 giây' : '60–120 giây'})`);
+  }
+  stats.words.push(count);
+  const questions = kind === 'CLIP' ? [item.question].filter(Boolean) : item.questions ?? [];
+  const expected = kind === 'CLIP' ? 1 : LISTENING.topicQuestions;
+  if (questions.length !== expected) r.error(at, `cần đúng ${expected} câu hỏi`);
+  questions.forEach((q, qi) => checkListeningQuestion(q, script, `${at} › câu ${qi + 1} (${q.type})`, r, stats));
+  // Audio: chưa sinh thì chỉ cảnh báo (bước nạp sẽ bỏ qua bài đó); có rồi thì phải đúng giới hạn
+  const audio = item.audio;
+  if (!audio?.file) {
+    stats.noAudio++;
+    return;
+  }
+  const path = join(DIR, 'listening', audio.file);
+  if (!existsSync(path)) { r.error(at, `không thấy file audio ${audio.file}`); return; }
+  const bytes = readFileSync(path).length;
+  const maxBytes = kind === 'CLIP' ? LISTENING.clipBytes : LISTENING.topicBytes;
+  if (bytes > maxBytes) r.error(at, `audio ${Math.round(bytes / 1024)} KB > ${maxBytes / 1024} KB`);
+  const s = audio.seconds;
+  const [lo, hi] = kind === 'CLIP' ? [1, LISTENING.clipSeconds] : LISTENING.topicSeconds;
+  if (!(s >= lo && s <= hi)) r.error(at, `audio dài ${s}s, cần ${lo}–${hi}s`);
+  stats.seconds.push(s);
+}
+
+function checkListening(file, r) {
+  const { path, data } = file;
+  const level = data.level;
+  if (!LEVELS.includes(level)) { r.error(path, `level "${level}" không hợp lệ`); return { clips: 0, sets: 0 }; }
+  const stats = { clips: 0, sets: 0, questions: 0, MCQ: 0, BLANK: 0, words: [], seconds: [], noAudio: 0 };
+  const ids = new Set();
+  const titles = new Set();
+  for (const [kind, list] of [['CLIP', data.clips ?? []], ['TOPIC', data.sets ?? []]]) {
+    list.forEach((item, i) => {
+      const at = `${path} › ${item.id ?? `${kind} #${i + 1}`}`;
+      if (titles.has(norm(item.title ?? ''))) r.error(at, 'trùng tiêu đề trong cùng file');
+      titles.add(norm(item.title ?? ''));
+      stats[kind === 'CLIP' ? 'clips' : 'sets']++;
+      checkListeningItem(item, kind, level, at, r, stats, ids);
+    });
+  }
+  stats.questions = stats.MCQ + stats.BLANK;
+  if (stats.clips < LISTENING.clipsPerLevel) r.warn(path, `mới có ${stats.clips} bài nghe nhanh (nên ≥ ${LISTENING.clipsPerLevel})`);
+  if (stats.noAudio) r.warn(path, `${stats.noAudio} bài chưa có audio → bước nạp sẽ bỏ qua (chạy scripts/generate-listening-audio.py trước)`);
+  return stats;
+}
+
 // ============================== HTTP ==============================
 
 let token = null;
@@ -452,6 +578,71 @@ async function loadVocab(files, tally) {
   }
 }
 
+// [THÊM] Luyện nghe: tải audio + nội dung lên POST /api/admin/listening (multipart), publish luôn.
+// Khớp theo "id" của dataset (slug): đã có thì bỏ qua. Bài chưa sinh audio thì bỏ qua kèm nhắc.
+const DEFAULT_SPEAKERS = { W1: 'Woman', W2: 'Second woman', M1: 'Man', M2: 'Second man', N: 'Narrator' };
+
+function toListeningRequest(item, kind, level) {
+  const names = { ...DEFAULT_SPEAKERS, ...(item.speakers ?? {}) };
+  const questions = kind === 'CLIP' ? [item.question] : item.questions;
+  return {
+    slug: item.id,
+    kind,
+    level,
+    title: item.title.trim(),
+    topic: item.topic ?? null,
+    script: item.script.map((l) => ({ speaker: names[l.speaker], text: l.text.trim() })),
+    questions: questions.map((q) => ({
+      type: q.type,
+      prompt: q.prompt.trim(),
+      evidence: q.evidence.trim(),
+      explanation: q.explanation.trim(),
+      ...(q.type === 'MCQ'
+        ? { options: q.options.map((o, i) => ({ content: o.trim(), correct: i === q.answer })) }
+        : { answerKind: q.answerKind, maxWords: q.maxWords ?? null, acceptedAnswers: q.answers }),
+    })),
+    publish: true,
+  };
+}
+
+async function upload(path, request, audioPath) {
+  const form = new FormData();
+  form.append('data', new Blob([JSON.stringify(request)], { type: 'application/json' }));
+  form.append('audio', new Blob([readFileSync(audioPath)], { type: 'audio/mpeg' }), `${request.slug}.mp3`);
+  const res = await fetch(API + path, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
+  const text = await res.text();
+  const json = text ? safeJson(text) : null;
+  if (!res.ok) {
+    throw new Error(`POST ${path} (${request.slug}) → ${res.status} ${json?.code ?? ''} ${json?.message ?? text}`.trim());
+  }
+  return json;
+}
+
+async function loadListening(files, tally) {
+  const existing = new Set((await call('GET', '/api/admin/listening')).map((e) => e.slug).filter(Boolean));
+  for (const { data } of files) {
+    let added = 0;
+    for (const [kind, list] of [['CLIP', data.clips ?? []], ['TOPIC', data.sets ?? []]]) {
+      for (const item of list) {
+        if (existing.has(item.id)) {
+          tally.add('listening', 'bài bỏ qua (đã có)');
+          continue;
+        }
+        if (!item.audio?.file) {
+          tally.add('listening', 'bài bỏ qua (chưa có audio)');
+          continue;
+        }
+        await upload('/api/admin/listening', toListeningRequest(item, kind, data.level),
+          join(DIR, 'listening', item.audio.file));
+        existing.add(item.id);
+        tally.add('listening', 'bài mới (đã publish)');
+        added++;
+      }
+    }
+    console.log(`  ✓ [${data.level}] +${added} bài nghe`);
+  }
+}
+
 // ============================== main ==============================
 
 class Tally {
@@ -472,6 +663,7 @@ async function main() {
     grammar: ONLY.has('grammar') ? readJsonFiles('grammar') : [],
     reading: ONLY.has('reading') ? readJsonFiles('reading') : [],
     vocab: ONLY.has('vocab') ? readJsonFiles('vocab') : [],
+    listening: ONLY.has('listening') ? readJsonFiles('listening') : [],
   };
   for (const files of Object.values(sets)) {
     files.filter((f) => f.error).forEach((f) => report.error(f.path, f.error));
@@ -493,6 +685,11 @@ async function main() {
     const s = checkVocab(f, report, seenTerms);
     console.log(`  ${f.path}: ${s.words} từ, ${s.senses} nghĩa (Điền từ ${s.fillBlank} · Xếp câu ${s.sentenceBuild})`);
   }
+  for (const f of ok(sets.listening)) {
+    const s = checkListening(f, report);
+    const range = (xs) => (xs.length ? `${Math.min(...xs)}–${Math.max(...xs)}` : '–');
+    console.log(`  listening/${f.data.level}: ${s.clips} bài nghe nhanh, ${s.sets} bài theo chủ đề, ${s.questions} câu (MCQ ${s.MCQ} · BLANK ${s.BLANK}), kịch bản ${range(s.words)} từ, audio ${range(s.seconds)} giây`);
+  }
   report.warnings.forEach((w) => console.log(`  ⚠ ${w}`));
   report.errors.forEach((e) => console.log(`  ✗ ${e}`));
   console.log(`  → ${report.errors.length} lỗi, ${report.warnings.length} cảnh báo`);
@@ -511,6 +708,7 @@ async function main() {
   if (sets.grammar.length) { console.log(' Ngữ pháp'); await loadGrammar(sets.grammar, tally); }
   if (sets.reading.length) { console.log(' Đọc hiểu'); await loadReading(sets.reading, tally); }
   if (sets.vocab.length) { console.log(' Bộ từ'); await loadVocab(sets.vocab, tally); }
+  if (sets.listening.length) { console.log(' Luyện nghe'); await loadListening(sets.listening, tally); }
 
   console.log('\n③ Tổng kết');
   for (const [group, counts] of Object.entries(tally.counts)) {
