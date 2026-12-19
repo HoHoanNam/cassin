@@ -97,6 +97,7 @@ python scripts/generate-listening-audio.py --check  # kiểm lại giới hạn
 
 - Mỗi vai một giọng; bài chẵn giọng Mỹ, bài lẻ giọng Anh (IELTS dùng cả hai).
 - Tốc độ đọc theo trình độ: A1 0.85 · A2 0.9 · B1 0.95 · B2–C2 1.0. Bài vượt giới hạn tự chỉnh tốc độ (0.8–1.15) rồi đọc lại.
+- Đánh vần trong kịch bản (`D-A-L-T-O-N`) được đổi thành `D, A, L, T, O, N` trước khi đọc để giọng đọc từng chữ rõ ràng; kịch bản hiển thị giữ nguyên.
 - Chạy lại chỉ sinh bài còn thiếu; `--force --only a1-c01` để sinh lại một bài.
 
 **Bước 2: nạp** (backend đang chạy, tài khoản admin; có `CLOUDINARY_URL` thì audio lên Cloudinary):

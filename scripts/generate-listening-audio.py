@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -88,6 +89,15 @@ def accent_of(item: dict, index: int) -> str:
     return item.get("accent") or ("US" if index % 2 == 0 else "GB")
 
 
+# Đánh vần "D-A-L-T-O-N": Kokoro đọc dính liền và đọc "A" thành "ơ" → đổi thành "D, A, L, T, O, N" để đọc từng chữ, có ngắt.
+# Chỉ đổi chữ đưa vào TTS; kịch bản hiển thị cho học viên giữ nguyên.
+SPELLED = re.compile(r"\b[A-Z](?:-[A-Z]){2,}\b")
+
+
+def tts_text(text: str) -> str:
+    return SPELLED.sub(lambda m: ", ".join(m.group(0).split("-")), text)
+
+
 def synthesize(tts, item: dict, accent: str, speed: float) -> np.ndarray:
     voices = VOICES[accent]
     parts = [np.zeros(int(LEAD_IN * SAMPLE_RATE), dtype=np.float32)]
@@ -96,7 +106,7 @@ def synthesize(tts, item: dict, accent: str, speed: float) -> np.ndarray:
         if previous is not None:
             gap = SAME_SPEAKER_GAP if line["speaker"] == previous else TURN_GAP
             parts.append(np.zeros(int(gap * SAMPLE_RATE), dtype=np.float32))
-        audio, rate = tts.create(line["text"], voice=voices[line["speaker"]], speed=speed, lang=LANG[accent])
+        audio, rate = tts.create(tts_text(line["text"]), voice=voices[line["speaker"]], speed=speed, lang=LANG[accent])
         assert rate == SAMPLE_RATE
         parts.append(audio.astype(np.float32))
         previous = line["speaker"]
