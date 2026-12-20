@@ -1,0 +1,134 @@
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto flex max-w-[860px] items-center justify-between gap-4 px-6 py-4">
+    <a routerLink="/" class="no-underline" aria-label="Cassin, trang chủ"><app-logo [size]="28" /></a>
+    <nav class="flex gap-5 text-sm" aria-label="Văn bản pháp lý">
+      <a routerLink="/terms" [class.font-semibold]="kind() === 'terms'">Điều khoản</a>
+      <a routerLink="/privacy" [class.font-semibold]="kind() === 'privacy'">Quyền riêng tư</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal mx-auto max-w-[860px] px-6 pb-20 pt-10">
+  @if (kind() === 'privacy') {
+    <h1>Chính sách quyền riêng tư</h1>
+    <p class="updated">Cập nhật ngày {{ updatedAt }}</p>
+    <p>
+      Cassin là website học tiếng Anh (từ vựng, ngữ pháp, đọc hiểu, luyện nghe). Trang này giải thích Cassin thu thập
+      dữ liệu gì, dùng để làm gì và bạn có quyền gì với dữ liệu của mình.
+    </p>
+
+    <h2>1. Dữ liệu Cassin thu thập</h2>
+    <ul>
+      <li><b>Thông tin tài khoản:</b> email, tên hiển thị. Nếu đăng ký bằng email, mật khẩu được lưu dưới dạng mã băm (không ai đọc được mật khẩu gốc).</li>
+      <li>
+        <b>Khi đăng nhập bằng Google:</b> Cassin chỉ nhận email, tên và mã định danh tài khoản Google của bạn (quyền
+        <code>openid</code>, <code>email</code>, <code>profile</code>). Cassin <b>không</b> đọc Gmail, danh bạ, Drive hay bất kỳ dữ liệu Google nào khác.
+      </li>
+      <li><b>Dữ liệu học tập:</b> bộ từ, kết quả ôn tập, bài làm, điểm số, huy hiệu, báo cáo lỗi bạn gửi, tin nhắn chat với quản trị viên.</li>
+      <li><b>Ảnh đại diện</b> nếu bạn tải lên.</li>
+      <li><b>Phiên đăng nhập:</b> thiết bị / trình duyệt đang đăng nhập, để bạn xem và đăng xuất từ xa.</li>
+    </ul>
+
+    <h2>2. Cassin dùng dữ liệu để làm gì</h2>
+    <ul>
+      <li>Tạo và đăng nhập tài khoản, gửi mã xác minh email.</li>
+      <li>Lưu tiến độ học và nhắc bạn ôn đúng lúc.</li>
+      <li>Trả lời câu hỏi, báo lỗi bạn gửi qua chat.</li>
+    </ul>
+    <p>Cassin <b>không</b> bán dữ liệu, không chạy quảng cáo, không dùng dữ liệu của bạn để theo dõi bạn trên website khác.</p>
+
+    <h2>3. Cookie và lưu trữ trên trình duyệt</h2>
+    <ul>
+      <li>Một cookie đăng nhập (refresh token), chỉ gửi tới máy chủ Cassin, để bạn không phải đăng nhập lại mỗi lần mở trang.</li>
+      <li>Bộ nhớ trình duyệt (localStorage) lưu vài lựa chọn giao diện: sáng / tối, thu gọn thanh bên, bộ lọc trình độ.</li>
+    </ul>
+    <p>Cassin không dùng cookie quảng cáo hay công cụ phân tích của bên thứ ba.</p>
+
+    <h2>4. Dịch vụ bên thứ ba Cassin sử dụng</h2>
+    <table>
+      <thead><tr><th>Dịch vụ</th><th>Để làm gì</th><th>Dữ liệu liên quan</th></tr></thead>
+      <tbody>
+        <tr><td>Render</td><td>Chạy website và máy chủ</td><td>Mọi yêu cầu tới Cassin</td></tr>
+        <tr><td>Neon</td><td>Cơ sở dữ liệu</td><td>Tài khoản, dữ liệu học tập</td></tr>
+        <tr><td>Cloudinary</td><td>Lưu ảnh đại diện, file audio bài nghe</td><td>Ảnh đại diện bạn tải lên</td></tr>
+        <tr><td>EmailJS / Gmail</td><td>Gửi email mã xác minh</td><td>Email, tên hiển thị, mã xác minh</td></tr>
+        <tr><td>Google</td><td>Đăng nhập bằng Google</td><td>Như mục 1</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Lưu trữ và xóa dữ liệu</h2>
+    <ul>
+      <li>Dữ liệu được giữ khi tài khoản còn hoạt động.</li>
+      <li>Tài khoản đăng ký bằng email nhưng không xác minh trong 24 giờ sẽ tự động bị xóa.</li>
+      <li>
+        Bạn có thể yêu cầu <b>xem, sửa hoặc xóa toàn bộ dữ liệu</b> bằng cách gửi email tới
+        <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a> từ địa chỉ email của tài khoản. Yêu cầu được xử lý trong vòng 30 ngày.
+      </li>
+      <li>Bạn có thể ngắt kết nối Cassin khỏi tài khoản Google bất cứ lúc nào tại myaccount.google.com → Bảo mật → Ứng dụng bên thứ ba.</li>
+    </ul>
+
+    <h2>6. Bảo mật</h2>
+    <p>
+      Kết nối luôn qua HTTPS. Mật khẩu được băm, mã xác minh hết hạn sau 10 phút. Không có hệ thống nào an toàn tuyệt đối;
+      nếu phát hiện sự cố ảnh hưởng tới dữ liệu của bạn, Cassin sẽ thông báo qua email.
+    </p>
+
+    <h2>7. Trẻ em</h2>
+    <p>Cassin không dành cho trẻ dưới 13 tuổi. Người dùng dưới 18 tuổi nên có sự đồng ý của cha mẹ hoặc người giám hộ.</p>
+
+    <h2>8. Thay đổi và liên hệ</h2>
+    <p>
+      Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo. Mọi câu hỏi xin gửi tới
+      <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+    </p>
+  } @else {
+    <h1>Điều khoản sử dụng</h1>
+    <p class="updated">Cập nhật ngày {{ updatedAt }}</p>
+    <p>Khi tạo tài khoản hoặc sử dụng Cassin, bạn đồng ý với các điều khoản dưới đây.</p>
+
+    <h2>1. Dịch vụ</h2>
+    <p>
+      Cassin là website học tiếng Anh miễn phí, đang trong giai đoạn thử nghiệm. Tính năng có thể thay đổi, tạm ngừng
+      hoặc gặp lỗi; dữ liệu có thể bị đặt lại trong giai đoạn này. Cassin cố gắng thông báo trước khi có thay đổi lớn.
+    </p>
+
+    <h2>2. Tài khoản</h2>
+    <ul>
+      <li>Bạn chịu trách nhiệm giữ bí mật mật khẩu và các hoạt động diễn ra trên tài khoản của mình.</li>
+      <li>Thông tin đăng ký phải là của bạn; không dùng email của người khác.</li>
+      <li>Mỗi người nên dùng một tài khoản.</li>
+    </ul>
+
+    <h2>3. Sử dụng đúng mục đích</h2>
+    <p>Bạn đồng ý không:</p>
+    <ul>
+      <li>Tấn công, dò lỗi, làm quá tải hoặc truy cập trái phép hệ thống;</li>
+      <li>Dùng công cụ tự động để thu thập hàng loạt nội dung;</li>
+      <li>Gửi nội dung vi phạm pháp luật, xúc phạm hoặc quấy rối qua chat, báo lỗi hay tên hiển thị.</li>
+    </ul>
+    <p>Cassin có thể khóa tài khoản vi phạm.</p>
+
+    <h2>4. Nội dung</h2>
+    <p>
+      Bài học, câu hỏi, bài đọc, bài nghe và audio trên Cassin dùng cho mục đích học tập cá nhân. Nội dung bạn tự tạo
+      (bộ từ riêng, ghi chú) thuộc về bạn; bạn cho phép Cassin lưu trữ và hiển thị chúng cho chính bạn.
+    </p>
+
+    <h2>5. Giới hạn trách nhiệm</h2>
+    <p>
+      Cassin được cung cấp "như hiện có". Cassin không bảo đảm kết quả thi cử và không chịu trách nhiệm cho thiệt hại
+      gián tiếp phát sinh từ việc sử dụng dịch vụ.
+    </p>
+
+    <h2>6. Quyền riêng tư</h2>
+    <p>Cách Cassin xử lý dữ liệu được mô tả trong <a routerLink="/privacy">Chính sách quyền riêng tư</a>.</p>
+
+    <h2>7. Thay đổi và liên hệ</h2>
+    <p>
+      Điều khoản có thể được cập nhật; tiếp tục sử dụng nghĩa là bạn đồng ý với bản mới. Liên hệ:
+      <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+    </p>
+  }
+
+  <p class="back"><a routerLink="/">← Về trang chủ Cassin</a></p>
+</main>

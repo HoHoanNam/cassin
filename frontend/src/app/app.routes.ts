@@ -46,6 +46,20 @@ export const routes: Routes = [
       import('./features/auth/verify-email/verify-email-page').then((m) => m.VerifyEmailPage),
   },
 
+  // [THÊM] Văn bản pháp lý: công khai (không guard), Google yêu cầu khi publish đăng nhập bằng Google
+  {
+    path: 'privacy',
+    title: 'Chính sách quyền riêng tư | Cassin',
+    data: { kind: 'privacy' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage),
+  },
+  {
+    path: 'terms',
+    title: 'Điều khoản sử dụng | Cassin',
+    data: { kind: 'terms' },
+    loadComponent: () => import('./features/legal/legal-page').then((m) => m.LegalPage),
+  },
+
   // ---------- Chế độ tập trung: toàn màn hình, chỉ có nút Thoát ----------
   {
     path: 'review',
