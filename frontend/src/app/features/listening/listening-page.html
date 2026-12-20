@@ -1,0 +1,106 @@
+<div class="page-container page-pad">
+  <h1 class="page-title">Luyện nghe</h1>
+  <p class="mt-1 text-ink-soft">
+    Nghe đoạn hội thoại, thông báo hay bài giảng ngắn rồi trả lời câu hỏi theo dạng đề IELTS. Nộp xong sẽ xem được kịch bản và câu chứa đáp án.
+  </p>
+
+  <div class="segmented mt-7" role="group" aria-label="Lọc theo trình độ">
+    <button type="button" [attr.aria-pressed]="level() === null" (click)="pickLevel(null)">Tất cả</button>
+    @for (l of levels; track l) {
+      <button type="button" [attr.aria-pressed]="level() === l" (click)="pickLevel(l)">{{ l }}</button>
+    }
+  </div>
+
+  @if (all.hasValue()) {
+    @if (topics().length === 0 && clipGroups().length === 0) {
+      <div class="card mt-5">
+        <app-empty-state icon="headphones" title="Chưa có bài nghe ở trình độ này" description="Chọn trình độ khác, hoặc xem tất cả bài nghe.">
+          <button type="button" class="btn btn-secondary" (click)="pickLevel(null)">Xem tất cả</button>
+        </app-empty-state>
+      </div>
+    }
+
+    @if (topics().length) {
+      <section class="mt-8" aria-labelledby="topics-heading">
+        <h2 id="topics-heading" class="section-title">Nghe theo chủ đề IELTS</h2>
+        <p class="mt-1 text-[14px] text-ink-soft">Một đoạn 1–2 phút, 5 câu hỏi nối tiếp nhau theo thứ tự trong bài.</p>
+        <ul class="topic-grid mt-4">
+          @for (t of topics(); track t.id) {
+            <li class="card topic-card">
+              <div class="flex items-center gap-2">
+                <app-level-badge [level]="t.level" />
+                <span class="chip">{{ t.topic }}</span>
+                @if (t.bestScore !== null) {
+                  <app-score-stamp class="ml-auto" [score]="t.bestScore" [total]="t.questionCount" />
+                }
+              </div>
+              <a class="topic-title" [routerLink]="['/listening', t.id]">{{ t.title }}</a>
+              <p class="m-0 text-[13px] text-ink-soft">
+                <app-icon name="headphones" [size]="14" /> {{ formatSeconds(t.durationSeconds) }} · {{ t.questionCount }} câu hỏi
+                @if (t.attempts > 0) { · đã nghe {{ t.attempts }} lần }
+              </p>
+              <a class="btn btn-sm mt-auto self-start" [class]="t.bestScore === null ? 'btn-primary' : 'btn-secondary'" [routerLink]="['/listening', t.id]">
+                <app-icon name="play" [size]="15" /> {{ t.bestScore === null ? 'Nghe' : 'Nghe lại' }}
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (clipGroups().length) {
+      <section class="mt-10" aria-labelledby="clips-heading">
+        <h2 id="clips-heading" class="section-title">Nghe nhanh</h2>
+        <p class="mt-1 text-[14px] text-ink-soft">Mỗi bài dưới 30 giây, một câu hỏi. Làm xong bấm “Bài tiếp theo” để nghe liền mạch.</p>
+
+        @for (g of clipGroups(); track g.level) {
+          <div class="group mt-5">
+            <div class="group-head">
+              <app-level-badge [level]="g.level" />
+              <div class="min-w-0 flex-1">
+                <div class="progress" role="progressbar" [attr.aria-valuenow]="g.done" aria-valuemin="0" [attr.aria-valuemax]="g.clips.length"
+                  [attr.aria-label]="'Đã làm ' + g.done + ' trên ' + g.clips.length + ' bài ' + g.level">
+                  <span [style.width.%]="(g.done / g.clips.length) * 100"></span>
+                </div>
+                <span class="text-[13px] text-ink-soft">Đã làm {{ g.done }}/{{ g.clips.length }} bài</span>
+              </div>
+              @if (level() === null) {
+                <button type="button" class="btn btn-ghost btn-sm" [attr.aria-expanded]="isOpen(g.level)" (click)="toggleGroup(g.level)">
+                  {{ isOpen(g.level) ? 'Thu gọn' : 'Xem ' + g.clips.length + ' bài' }}
+                  <app-icon name="chevron-down" [size]="16" [class.rotate-180]="isOpen(g.level)" />
+                </button>
+              }
+              @if (g.next; as next) {
+                <a class="btn btn-primary btn-sm" [routerLink]="['/listening', next.id]">
+                  <app-icon name="play" [size]="15" /> {{ g.done ? 'Nghe tiếp' : 'Bắt đầu' }}
+                </a>
+              }
+            </div>
+            @if (isOpen(g.level)) {
+            <ol class="clip-grid">
+              @for (c of g.clips; track c.id; let i = $index) {
+                <li class="card clip-tile">
+                  <span class="num" [class.num-done]="c.attempts > 0" aria-hidden="true">
+                    @if (c.bestScore === c.questionCount) { <app-icon name="check" [size]="14" [strokeWidth]="2.6" /> } @else { {{ i + 1 }} }
+                  </span>
+                  <a class="min-w-0 flex-1 text-ink no-underline" [routerLink]="['/listening', c.id]">
+                    <span class="clip-title hover:underline">{{ c.title }}</span>
+                    <span class="text-[13px] text-ink-soft">
+                      {{ formatSeconds(c.durationSeconds) }}
+                      @if (c.attempts > 0) { · {{ c.bestScore === c.questionCount ? 'đã đúng' : 'chưa đúng' }} }
+                    </span>
+                  </a>
+                </li>
+              }
+            </ol>
+            }
+          </div>
+        }
+      </section>
+    }
+  } @else if (all.error()) {
+    <div class="card mt-5"><app-error-state title="Không tải được bài nghe" (retry)="all.reload()" /></div>
+  } @else {
+    <div class="mt-5"><app-skeleton [rows]="5" /></div>
+  }
+</div>

@@ -57,8 +57,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 1MB # một file
-      max-request-size: 1MB # cả request
+      max-file-size: 1MB # một file (audio bài nghe theo chủ đề tối đa đúng 1MB)
+      max-request-size: 2MB # [SỬA] cả request: audio 1MB + phần JSON kịch bản, câu hỏi của bài nghe
 
 server:
   port: 8080
@@ -100,6 +100,11 @@ cassin:
     url: ${CLOUDINARY_URL:}
     # Thư mục chứa avatar trên Cloudinary. Mỗi người một ảnh: <folder>/user-<id>, upload mới ghi đè ảnh cũ.
     avatar-folder: ${CLOUDINARY_AVATAR_FOLDER:cassin/avatars}
+    # [THÊM] Thư mục chứa audio bài nghe (resource_type video trên Cloudinary).
+    listening-folder: ${CLOUDINARY_LISTENING_FOLDER:cassin/listening}
+  # [THÊM] Luyện nghe: khi CHƯA đặt CLOUDINARY_URL, audio được ghi vào thư mục này và phát qua /media/listening/**.
+  listening:
+    local-dir: ${LISTENING_AUDIO_DIR:data/listening-audio}
   # [THÊM] Gửi mã xác minh email (OTP) qua API của Brevo. BREVO_API_KEY trống = không gửi, chỉ in mã ra log
   # (đủ để dev và test). Email gửi đi phải được xác minh là "Sender" trong Brevo trước.
   mail:

@@ -57,6 +57,7 @@ Quanh việc ôn từ là các phần giúp học đều và lâu: luyện đi�
 | **Luyện tập** | **Điền từ** và **Xếp câu** từ câu ví dụ trong kho từ của bạn; **Sổ lỗi sai** gom lại câu làm sai để luyện lại |
 | **Ngữ pháp** | Chủ đề theo trình độ CEFR, lý thuyết, bài trắc nghiệm, lịch sử làm bài |
 | **Đọc hiểu** | Bài đọc A1 → C2, câu hỏi dạng IELTS: trắc nghiệm, True / False / Not Given, điền từ; gợi ý từng câu, xem kết quả và giải thích |
+| **Luyện nghe** | 120 bài nghe nhanh (≤ 30 giây, 1 câu) chia đều A1 → C2 + 12 bài theo chủ đề IELTS (1–2 phút, 5 câu); trình phát tua / lùi 5 giây / đổi tốc độ; nộp xong xem kịch bản có tô câu chứa đáp án ([chi tiết](docs/listening.md)) |
 | **Huy hiệu** | 10 huy hiệu 3 cấp Đồng / Bạc / Vàng + 5 huy hiệu đặc biệt; xét qua hàng đợi RabbitMQ; popup mở khóa / lên cấp, trang Thành tích ([thiết kế](docs/badges/README.md)) |
 | **Báo lỗi nội dung** | Học viên báo nghĩa / câu ví dụ sai; admin duyệt, sửa, phản hồi |
 | **Chat tư vấn** | Nút **Liên hệ** nổi góc dưới phải; nhắn tin realtime với đội admin qua WebSocket: số tin chưa đọc, "đang soạn tin...", "Đã xem", admin trực tuyến ([thiết kế](docs/support-chat.md)) |
@@ -335,6 +336,7 @@ Mọi endpoint (trừ đăng ký / đăng nhập trong `/api/auth/**`) cần hea
 | Luyện tập | `GET /api/practice/fill-blank`, `GET /api/practice/sentence-build`, `POST /api/practice/answers`, `/api/mistakes` |
 | Ngữ pháp & trắc nghiệm | `GET /api/grammar/topics`, `POST /api/grammar/topics/{id}/quiz-attempts`, `POST /api/quiz-attempts/{id}/submit` |
 | Đọc hiểu | `GET /api/passages`, `POST /api/passages/{id}/attempts`, `POST /api/reading-attempts/{id}/questions/{qid}/hint`, `POST /api/reading-attempts/{id}/submit` |
+| Luyện nghe | `GET /api/listening`, `GET /api/listening/{id}`, `POST /api/listening/{id}/submit`; admin `POST /api/admin/listening` (multipart MP3) |
 | Huy hiệu | `GET /api/badges`, `GET /api/badges/unseen`, `POST /api/badges/seen` |
 | Báo lỗi nội dung | `/api/reports`, `/api/admin/reports` |
 | Chat (REST) | `GET /api/chat/messages`; admin: `GET /api/admin/chat/conversations`, `/conversations/{id}/messages`, `/unread` |
@@ -358,6 +360,7 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Thiết bị đang đăng nhập | [`backend/docs/sessions.md`](backend/docs/sessions.md) |
 | Đăng nhập Google + mã OTP khi đăng ký | [`docs/google-login-otp.md`](docs/google-login-otp.md) |
 | Chat tư vấn realtime (WebSocket, STOMP) | [`docs/support-chat.md`](docs/support-chat.md) |
+| Luyện nghe: dữ liệu, giới hạn audio, sinh audio bằng Kokoro TTS | [`docs/listening.md`](docs/listening.md) |
 | Thêm từ mới vào bộ | [`backend/docs/word-create.md`](backend/docs/word-create.md) |
 | Nhập từ bằng file CSV | [`backend/docs/word-import.md`](backend/docs/word-import.md) |
 | Quét đoạn văn tìm từ mới | [`backend/docs/text-scan.md`](backend/docs/text-scan.md) |
