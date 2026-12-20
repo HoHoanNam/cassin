@@ -361,6 +361,7 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Đăng nhập Google + mã OTP khi đăng ký | [`docs/google-login-otp.md`](docs/google-login-otp.md) |
 | Chat tư vấn realtime (WebSocket, STOMP) | [`docs/support-chat.md`](docs/support-chat.md) |
 | Luyện nghe: dữ liệu, giới hạn audio, sinh audio bằng Kokoro TTS | [`docs/listening.md`](docs/listening.md) |
+| Deploy thử miễn phí (Render + Neon + EmailJS) | [`docs/deploy.md`](docs/deploy.md) |
 | Thêm từ mới vào bộ | [`backend/docs/word-create.md`](backend/docs/word-create.md) |
 | Nhập từ bằng file CSV | [`backend/docs/word-import.md`](backend/docs/word-import.md) |
 | Quét đoạn văn tìm từ mới | [`backend/docs/text-scan.md`](backend/docs/text-scan.md) |
