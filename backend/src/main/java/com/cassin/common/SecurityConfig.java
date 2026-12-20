@@ -68,7 +68,10 @@ public class SecurityConfig {
             // Chỉ ADMIN (authority "ROLE_ADMIN" do JwtAuthenticationFilter gắn vào).
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
             // Mọi API còn lại: phải đăng nhập.
-            .anyRequest().authenticated())
+            .requestMatchers("/api/**").authenticated()
+            // [SỬA] Ngoài /api là trang Angular (index.html, file JS/CSS, ảnh) do SpaWebConfig phục vụ khi deploy
+            // chung một container: trang tĩnh, không chứa dữ liệu, ai cũng tải được. Dữ liệu vẫn nằm sau /api.
+            .anyRequest().permitAll())
 
         .exceptionHandling(e -> e
             // CHƯA đăng nhập (không có token / token hỏng) mà gọi API cần đăng nhập → 401.
