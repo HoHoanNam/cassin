@@ -2,6 +2,7 @@ package com.cassin.auth.verification;
 
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -30,6 +31,8 @@ class EmailJsVerificationCodeSender implements VerificationCodeSender {
   private final RestClient http;
   private final MailProperties.EmailJs config;
 
+  // [SỬA] Có 2 constructor nên phải chỉ rõ Spring dùng cái nào, nếu không Spring tìm constructor rỗng và báo lỗi
+  @Autowired
   EmailJsVerificationCodeSender(MailProperties props) {
     this(RestClient.create(), props);
   }
