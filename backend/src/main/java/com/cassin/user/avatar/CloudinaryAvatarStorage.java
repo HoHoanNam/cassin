@@ -22,6 +22,9 @@ import lombok.extern.slf4j.Slf4j;
  *   - invalidate: xóa bản cũ trong CDN của Cloudinary
  *   - secure_url trả về có số version (/v1734...), đổi ảnh là đổi link → trình duyệt không dính ảnh cũ trong cache
  *
+ * [SỬA] Thêm asset_folder: tài khoản Cloudinary mới dùng "dynamic folders", ở chế độ này dấu "/" trong
+ * public_id KHÔNG tạo thư mục (ảnh nằm lẫn ở Home). asset_folder mới quyết định ảnh nằm trong thư mục nào.
+ *
  * Chỉ tạo bean khi có CLOUDINARY_URL. Không có thì AvatarService trả 503 AVATAR_DISABLED.
  */
 @Slf4j
@@ -47,7 +50,8 @@ public class CloudinaryAvatarStorage implements AvatarStorage {
     try {
       Map<?, ?> result = cloudinary.uploader().upload(image, ObjectUtils.asMap(
           "public_id", publicId(userId),
-          "overwrite", true,
+          "asset_folder", folder, // [THÊM] xếp vào thư mục cassin/avatars
+          "overwrite", true, // ảnh mới THAY CHỖ ảnh cũ (cùng public_id) → mỗi người chỉ có 1 file
           "invalidate", true,
           "resource_type", "image",
           "transformation", new Transformation<>().width(MAX_SIDE).height(MAX_SIDE).crop("limit")));

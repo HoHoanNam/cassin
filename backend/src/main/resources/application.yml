@@ -127,4 +127,4 @@ cassin:
     # Mặc định chỉ dùng khi dev: máy mới chạy lên là có sẵn admin để đăng nhập.
     # Lúc deploy phải đặt ADMIN_EMAIL và ADMIN_PASSWORD, nếu không ai cũng biết mật khẩu admin.
     email: ${ADMIN_EMAIL:admin@cassin.local}
-    password: ${ADMIN_PASSWORD:admin-dev-123}
+    password: ${ADMIN_PASSWORD:admin-dev-#123#@}

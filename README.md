@@ -223,7 +223,7 @@ Mở http://localhost:4200, đăng nhập bằng tài khoản mẫu:
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Học viên | `nam@gmail.com` | `12345678` |
-| Quản trị | `admin@cassin.local` | `admin-dev-123` |
+| Quản trị | `admin@cassin.local` | `admin-dev-#123#@` |
 
 Dữ liệu mock lưu trong `localStorage` của trình duyệt. Muốn làm lại từ đầu: menu tài khoản → **Đặt lại dữ liệu mẫu**. Ở chế độ này không có đăng nhập Google, mã xác minh khi đăng ký luôn là `123456`, và nút chat bị ẩn.
 
@@ -268,7 +268,7 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `DB_URL` | `jdbc:postgresql://localhost:5432/cassin` | Chuỗi kết nối database |
 | `DB_USERNAME` / `DB_PASSWORD` | `cassin` / `cassin` | Tài khoản database |
 | `JWT_SECRET` | khóa dev có sẵn | Khóa ký JWT, base64, tối thiểu 32 byte. **Bắt buộc đặt khi deploy** |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@cassin.local` / `admin-dev-123` | Lúc khởi động tạo tài khoản quản trị nếu email chưa có (mật khẩu 8–72 byte). **Bắt buộc đổi khi deploy** |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@cassin.local` / `admin-dev-#123#@` | Lúc khởi động tạo tài khoản quản trị nếu email chưa có (mật khẩu 8–72 byte). **Bắt buộc đổi khi deploy** |
 | `CLOUDINARY_URL` | trống | `cloudinary://<api_key>:<api_secret>@<cloud_name>` (Dashboard của Cloudinary). Để trống thì tắt upload ảnh đại diện |
 | `CLOUDINARY_AVATAR_FOLDER` | `cassin/avatars` | Thư mục chứa ảnh đại diện trên Cloudinary |
 | `RABBIT_ENABLED` | `true` | `false`: xét huy hiệu bằng `@Async`, không cần RabbitMQ |
@@ -280,7 +280,7 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `CHAT_ALLOWED_ORIGINS` | `http://localhost:4200` | Trang web được mở WebSocket chat, phân tách bằng dấu phẩy. **Đặt domain thật khi deploy** |
 | `REFRESH_COOKIE_SECURE` | `false` | `true` khi chạy HTTPS (cookie refresh token chỉ gửi qua HTTPS) |
 
-Chạy lần đầu là có sẵn admin `admin@cassin.local` / `admin-dev-123`. Muốn dùng tài khoản khác thì đặt biến môi trường, ví dụ trên Windows (PowerShell):
+Chạy lần đầu là có sẵn admin `admin@cassin.local` / `admin-dev-#123#@`. Muốn dùng tài khoản khác thì đặt biến môi trường, ví dụ trên Windows (PowerShell):
 
 ```powershell
 $env:ADMIN_EMAIL = "toi@example.com"
