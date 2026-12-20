@@ -20,7 +20,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Component
-@ConditionalOnExpression("'${cassin.mail.brevo-api-key:}' != ''")
+// [SỬA] EmailJS được ưu tiên: chỉ dùng Brevo khi chưa cấu hình EmailJS
+@ConditionalOnExpression("'${cassin.mail.brevo-api-key:}' != '' and '${cassin.mail.emailjs.private-key:}' == ''")
 class BrevoVerificationCodeSender implements VerificationCodeSender {
 
   private static final String ENDPOINT = "https://api.brevo.com/v3/smtp/email";
