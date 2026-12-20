@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.legal {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.7;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.25;
+  }
+
+  h2 {
+    margin: 32px 0 8px;
+    font-size: 20px;
+  }
+
+  p,
+  ul {
+    margin: 0 0 12px;
+  }
+
+  ul {
+    padding-left: 22px;
+    list-style: disc; /* styles.scss bỏ dấu đầu dòng mặc định */
+  }
+
+  li + li {
+    margin-top: 6px;
+  }
+
+  code {
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    margin: 8px 0 12px;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--surface);
+  }
+}
+
+.updated {
+  margin-top: 6px !important;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.back {
+  margin-top: 40px !important;
+}
+
+@media (max-width: 600px) {
+  .legal table {
+    display: block;
+    overflow-x: auto;
+  }
+}

@@ -150,9 +150,10 @@
   <div class="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 text-sm">
     <app-logo [size]="26" variant="light" />
     <div class="flex flex-wrap gap-6">
-      <a href="#top" class="text-[#c9cbe0]">Điều khoản sử dụng</a>
-      <a href="#top" class="text-[#c9cbe0]">Quyền riêng tư</a>
-      <a href="#top" class="text-[#c9cbe0]">Liên hệ</a>
+      <!-- [SỬA] trỏ tới trang thật -->
+      <a routerLink="/terms" class="text-[#c9cbe0]">Điều khoản sử dụng</a>
+      <a routerLink="/privacy" class="text-[#c9cbe0]">Quyền riêng tư</a>
+      <a href="mailto:appchsgame@gmail.com" class="text-[#c9cbe0]">Liên hệ</a>
     </div>
     <span>© {{ year }} Cassin</span>
   </div>
