@@ -1,0 +1,52 @@
+# [THÊM] Render Blueprint: New → Blueprint → chọn repo này. Hướng dẫn đầy đủ: docs/deploy.md
+# Biến có "sync: false" là bí mật: Render hỏi giá trị lúc tạo, KHÔNG ghi vào repo.
+services:
+  - type: web
+    name: cassin
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/auth/config
+    autoDeploy: true
+    envVars:
+      # ----- Cố định -----
+      - key: REFRESH_COOKIE_SECURE
+        value: "true"
+      - key: RABBIT_ENABLED
+        value: "false"
+      # Ít thread + ít kết nối DB cho vừa 512 MB RAM (đủ cho vài chục người dùng cùng lúc)
+      - key: SERVER_TOMCAT_THREADS_MAX
+        value: "40"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      # Khóa ký token đăng nhập: Render tự sinh chuỗi ngẫu nhiên base64 256 bit, không ai cần biết
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CHAT_ALLOWED_ORIGINS
+        value: https://cassin.onrender.com # đổi nếu Render đặt tên khác (xem URL của service)
+      # ----- Database (Neon) -----
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # ----- Admin -----
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # ----- Dịch vụ ngoài -----
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: EMAILJS_SERVICE_ID
+        sync: false
+      - key: EMAILJS_TEMPLATE_ID
+        sync: false
+      - key: EMAILJS_PUBLIC_KEY
+        sync: false
+      - key: EMAILJS_PRIVATE_KEY
+        sync: false

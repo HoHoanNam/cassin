@@ -61,7 +61,7 @@ spring:
       max-request-size: 2MB # [SỬA] cả request: audio 1MB + phần JSON kịch bản, câu hỏi của bài nghe
 
 server:
-  port: 8080
+  port: ${PORT:8080} # [SỬA] Render (và nhiều host khác) báo cổng qua biến PORT
   # [THÊM] Nén gzip phản hồi JSON/văn bản lớn hơn 1KB. Danh sách bộ từ, bài đọc, lý thuyết ngữ pháp
   # là JSON nhiều chữ lặp lại nên thường nhỏ đi 70–85%: tải nhanh hơn rõ rệt trên mạng di động.
   # Phản hồi nhỏ (< 1KB) giữ nguyên vì nén không đáng công CPU.
@@ -111,6 +111,12 @@ cassin:
     brevo-api-key: ${BREVO_API_KEY:}
     sender-email: ${MAIL_SENDER_EMAIL:no-reply@cassin.local}
     sender-name: ${MAIL_SENDER_NAME:Cassin}
+    # [THÊM] Hoặc gửi bằng Gmail cá nhân qua EmailJS (ưu tiên hơn Brevo khi có EMAILJS_PRIVATE_KEY). docs/deploy.md
+    emailjs:
+      service-id: ${EMAILJS_SERVICE_ID:}
+      template-id: ${EMAILJS_TEMPLATE_ID:}
+      public-key: ${EMAILJS_PUBLIC_KEY:}
+      private-key: ${EMAILJS_PRIVATE_KEY:}
   # [THÊM] Đăng nhập bằng Google. GOOGLE_CLIENT_ID trống = tắt (frontend ẩn nút).
   # [THÊM] Chat tư vấn: trang web được phép mở WebSocket tới /ws (phân tách bằng dấu phẩy).
   chat:

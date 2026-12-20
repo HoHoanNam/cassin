@@ -1,0 +1,11 @@
+# [THÊM] Không gửi vào Docker build: thư viện, bản build, dữ liệu, bí mật
+**/node_modules
+**/dist
+**/target
+**/.angular
+**/.env
+backend/data
+dataset
+demo
+docs
+.git
