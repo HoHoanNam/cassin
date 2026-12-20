@@ -52,7 +52,7 @@ sequenceDiagram
 | `ListeningExercise` | Aggregate root: đúng số câu theo loại, câu bằng chứng phải có NGUYÊN VĂN trong kịch bản, audio đúng giới hạn |
 | `ListeningRules` | Bảng giới hạn ở mục 1 (Java thuần, có unit test) |
 | `audio/Mp3Info` | Đọc độ dài thật từ byte của file MP3 (thẻ Xing/Info hoặc tính theo bitrate). Không tin số client gửi |
-| `audio/CloudinaryAudioStorage` | Lưu audio trên Cloudinary (`resource_type = video`, thư mục `cassin/listening`) khi có `CLOUDINARY_URL` |
+| `audio/CloudinaryAudioStorage` | Lưu audio trên Cloudinary (`resource_type = video`, thư mục `cassin/listening` qua `asset_folder`) khi có `CLOUDINARY_URL`. File tải lên trước khi có `asset_folder`: chạy `node scripts/cloudinary-organize.mjs` một lần |
 | `audio/LocalAudioStorage` | Chưa có `CLOUDINARY_URL` (máy dev, test): ghi vào `data/listening-audio/`, phát qua `/media/listening/**` (công khai, vì thẻ `<audio>` không gửi được token) |
 
 API:

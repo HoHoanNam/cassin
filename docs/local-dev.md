@@ -18,7 +18,7 @@ Các lệnh viết cho **PowerShell** (terminal mặc định của VS Code trê
 
 | Dịch vụ             | Địa chỉ                | Tài khoản mặc định                                                    |
 | ------------------- | ---------------------- | --------------------------------------------------------------------- |
-| Web (frontend)      | http://localhost:4200  | Quản trị: `admin@cassin.local` / `admin-dev-123`. Học viên tự đăng ký |
+| Web (frontend)      | http://localhost:4200  | Quản trị: `admin@cassin.local` / `admin-dev-#123#@`. Học viên tự đăng ký |
 | API (backend)       | http://localhost:8080  |                                                                       |
 | RabbitMQ (quản trị) | http://localhost:15672 | `cassin` / `cassin`                                                   |
 | PostgreSQL          | `localhost:5432`       | `cassin` / `cassin`                                                   |

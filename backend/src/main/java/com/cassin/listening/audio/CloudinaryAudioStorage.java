@@ -41,6 +41,7 @@ public class CloudinaryAudioStorage implements AudioStorage {
     try {
       Map<?, ?> result = cloudinary.uploader().upload(mp3, ObjectUtils.asMap(
           "public_id", publicId,
+          "asset_folder", folder, // [THÊM] dynamic folders: thư mục do asset_folder quyết định, không phải "/" trong public_id
           "resource_type", "video",
           "overwrite", false));
       return new StoredAudio((String) result.get("secure_url"), (String) result.get("public_id"));
