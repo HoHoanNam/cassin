@@ -15,6 +15,7 @@ import com.cassin.auth.JwtProperties;
 import com.cassin.auth.google.GoogleProperties;
 import com.cassin.auth.verification.MailProperties;
 import com.cassin.auth.dto.RefreshTokenProperties;
+import com.cassin.auth.AccountStateCache;
 import com.cassin.auth.JwtService;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,6 +38,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
   private final JwtService jwtService;
+  private final AccountStateCache accountStates; // [THÊM]
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -84,7 +86,7 @@ public class SecurityConfig {
 
         // Chèn filter JWT TRƯỚC filter đăng nhập mặc định của Spring (form login),
         // để danh tính đã có sẵn khi các luật ở trên được kiểm tra.
-        .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+        .addFilterBefore(new JwtAuthenticationFilter(jwtService, accountStates), UsernamePasswordAuthenticationFilter.class)
         .build();
   }
 

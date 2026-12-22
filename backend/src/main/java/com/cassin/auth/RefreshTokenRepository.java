@@ -74,4 +74,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
   @Query("update RefreshToken t set t.revokedAt = :now "
       + "where t.user.id = :userId and t.revokedAt is null and t.familyId <> :keep")
   int revokeOthers(@Param("userId") Long userId, @Param("keep") UUID keep, @Param("now") Instant now);
+
+  // ===== [THÊM] Trang quản lý người dùng =====
+
+  /** Số thiết bị đang đăng nhập của từng user trong một trang danh sách (một truy vấn cho cả trang). */
+  @Query("select t.user.id, count(distinct t.familyId) from RefreshToken t "
+      + "where t.user.id in :userIds and t.revokedAt is null and t.expiresAt > :now group by t.user.id")
+  List<Object[]> countActiveSessions(@Param("userIds") java.util.Collection<Long> userIds, @Param("now") Instant now);
 }

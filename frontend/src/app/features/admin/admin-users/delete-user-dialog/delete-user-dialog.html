@@ -1,0 +1,27 @@
+<app-modal [open]="open()" title="Xóa vĩnh viễn tài khoản" size="sm" (closed)="cancel()">
+  <form (submit)="$event.preventDefault(); submit()">
+    <p class="mb-0 mt-2.5 text-sm leading-relaxed text-ink-soft">
+      Không hoàn tác được. Mọi dữ liệu của tài khoản bị xóa cùng lúc:
+    </p>
+    @let s = stats();
+    <ul class="losses">
+      <li><strong>{{ s.decks }}</strong> bộ từ cá nhân, <strong>{{ s.words }}</strong> từ tự thêm</li>
+      <li><strong>{{ s.learningCards }}</strong> thẻ đang học, <strong>{{ s.reviews }}</strong> lượt ôn</li>
+      <li><strong>{{ s.quizAttempts + s.readingSubmitted + s.listeningAttempts }}</strong> bài kiểm tra / đọc / nghe đã làm</li>
+      <li><strong>{{ s.badges }}</strong> huy hiệu, ảnh đại diện, lịch sử chat</li>
+    </ul>
+    <p class="m-0 text-sm text-ink-soft">Nhật ký thao tác của admin vẫn được giữ lại.</p>
+
+    <label class="field mt-4">
+      <span class="label">Gõ lại email <strong class="text-ink">{{ email() }}</strong> để xác nhận</span>
+      <input class="input" type="email" autocomplete="off" spellcheck="false" [value]="typed()" (input)="type($event)" />
+    </label>
+
+    <div class="mt-6 flex flex-wrap justify-end gap-2.5">
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="cancel()">Hủy</button>
+      <button type="submit" class="btn btn-danger" [disabled]="!matches() || busy()">
+        {{ busy() ? 'Đang xóa...' : 'Xóa vĩnh viễn' }}
+      </button>
+    </div>
+  </form>
+</app-modal>

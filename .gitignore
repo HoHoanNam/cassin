@@ -27,3 +27,6 @@ backend/data/
 data/listening-audio/
 target/
 __pycache__/
+
+# Tài liệu nội bộ của dự án (private, chỉ giữ trên máy)
+/docs/

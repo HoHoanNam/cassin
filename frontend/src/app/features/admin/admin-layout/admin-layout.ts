@@ -41,6 +41,8 @@ export class AdminLayout {
     { label: 'Báo lỗi', short: 'Báo lỗi', icon: 'flag', link: '/admin/reports', exact: false, showOpenReports: true },
     // [THÊM] Chat tư vấn
     { label: 'Hộp thư', short: 'Hộp thư', icon: 'inbox', link: '/admin/inbox', exact: false, showInboxUnread: true },
+    // [THÊM] Quản lý người dùng
+    { label: 'Người dùng', short: 'Người dùng', icon: 'users', link: '/admin/users', exact: false },
   ];
 
   protected readonly openReports = inject(OpenReportsStore);

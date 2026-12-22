@@ -1,4 +1,4 @@
-# [THÊM] Một image chạy cả frontend lẫn backend (deploy Render, xem docs/deploy.md).
+# [THÊM] Một image chạy cả frontend lẫn backend (deploy Render).
 #
 #   ① node   : build Angular  → frontend/dist/frontend/browser
 #   ② maven  : chép bản build vào backend/src/main/resources/static, đóng gói jar (bỏ qua test)

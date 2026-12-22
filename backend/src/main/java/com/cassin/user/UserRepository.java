@@ -10,7 +10,9 @@ import org.springframework.data.repository.query.Param;
 
 // Interface để tương tác với bảng users trong DB
 // Sinh ra các lệnh SQL thông qua tên method (Method naming conventions)
-public interface UserRepository extends JpaRepository<User, Long> {
+// [SỬA] + JpaSpecificationExecutor: trang quản lý người dùng ghép điều kiện lọc tùy ý (tìm, vai trò, trạng thái...)
+public interface UserRepository extends JpaRepository<User, Long>,
+    org.springframework.data.jpa.repository.JpaSpecificationExecutor<User> {
   // Dùng Spring Data JPA tự tạo câu truy vấn:
   // SELECT EXISTS(SELECT 1 FROM users WHERE email = ? LIMIT 1)
   boolean existsByEmail(String email);
@@ -27,4 +29,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
   @Query(
       "delete from User u where u.emailVerified = false and u.createdAt < :cutoff")
   int deleteUnverifiedCreatedBefore(@Param("cutoff") Instant cutoff);
+
+  // ===== [THÊM] Số liệu cho đầu trang quản lý người dùng =====
+  long countByRole(Role role);
+
+  long countByLockedAtIsNotNull();
+
+  long countByEmailVerifiedFalse();
+
+  long countByCreatedAtAfter(Instant since);
+
+  long countByLastLoginAtAfter(Instant since);
 }

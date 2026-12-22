@@ -16,7 +16,7 @@ Web app học tiếng Anh: ôn từ vựng bằng flashcard theo hộp Leitner, 
 
 | Giao diện sáng: trang vở ô li | Giao diện tối: thành phố về đêm |
 |---|---|
-| ![Trang chủ Cassin, giao diện sáng](docs/images/01-landing.png) | ![Trang chủ Cassin, giao diện tối](docs/images/11-dark-landing.png) |
+| ![Trang chủ Cassin, giao diện sáng](.github/images/01-landing.png) | ![Trang chủ Cassin, giao diện tối](.github/images/11-dark-landing.png) |
 
 </div>
 
@@ -57,10 +57,10 @@ Quanh việc ôn từ là các phần giúp học đều và lâu: luyện đi�
 | **Luyện tập** | **Điền từ** và **Xếp câu** từ câu ví dụ trong kho từ của bạn; **Sổ lỗi sai** gom lại câu làm sai để luyện lại |
 | **Ngữ pháp** | Chủ đề theo trình độ CEFR, lý thuyết, bài trắc nghiệm, lịch sử làm bài |
 | **Đọc hiểu** | Bài đọc A1 → C2, câu hỏi dạng IELTS: trắc nghiệm, True / False / Not Given, điền từ; gợi ý từng câu, xem kết quả và giải thích |
-| **Luyện nghe** | 120 bài nghe nhanh (≤ 30 giây, 1 câu) chia đều A1 → C2 + 12 bài theo chủ đề IELTS (1–2 phút, 5 câu); trình phát tua / lùi 5 giây / đổi tốc độ; nộp xong xem kịch bản có tô câu chứa đáp án ([chi tiết](docs/listening.md)) |
-| **Huy hiệu** | 10 huy hiệu 3 cấp Đồng / Bạc / Vàng + 5 huy hiệu đặc biệt; xét qua hàng đợi RabbitMQ; popup mở khóa / lên cấp, trang Thành tích ([thiết kế](docs/badges/README.md)) |
+| **Luyện nghe** | 120 bài nghe nhanh (≤ 30 giây, 1 câu) chia đều A1 → C2 + 12 bài theo chủ đề IELTS (1–2 phút, 5 câu); trình phát tua / lùi 5 giây / đổi tốc độ; nộp xong xem kịch bản có tô câu chứa đáp án |
+| **Huy hiệu** | 10 huy hiệu 3 cấp Đồng / Bạc / Vàng + 5 huy hiệu đặc biệt; xét qua hàng đợi RabbitMQ; popup mở khóa / lên cấp, trang Thành tích |
 | **Báo lỗi nội dung** | Học viên báo nghĩa / câu ví dụ sai; admin duyệt, sửa, phản hồi |
-| **Chat tư vấn** | Nút **Liên hệ** nổi góc dưới phải; nhắn tin realtime với đội admin qua WebSocket: số tin chưa đọc, "đang soạn tin...", "Đã xem", admin trực tuyến ([thiết kế](docs/support-chat.md)) |
+| **Chat tư vấn** | Nút **Liên hệ** nổi góc dưới phải; nhắn tin realtime với đội admin qua WebSocket: số tin chưa đọc, "đang soạn tin...", "Đã xem", admin trực tuyến |
 | **Giao diện sáng / tối** | Sáng: trang vở ô li có lề đỏ. Tối: thành phố về đêm với trăng, sao, đèn đường. Mặc định theo cài đặt của máy, bấm đổi thì nhớ lựa chọn; đổi bằng **hiệu ứng loang tròn** từ chỗ bấm; không nháy sáng khi tải trang |
 | **Quản trị** | Thống kê tổng quan, quản lý bộ từ hệ thống, chủ đề ngữ pháp và câu hỏi, bài đọc (soạn, xuất bản, lưu trữ), duyệt báo lỗi, **Hộp thư** trả lời học viên |
 | **Giao diện** | Responsive: sidebar trên máy tính, thanh điều hướng dưới đáy trên điện thoại; hỗ trợ bàn phím và trình đọc màn hình; tôn trọng *prefers-reduced-motion* |
@@ -73,7 +73,7 @@ Quanh việc ôn từ là các phần giúp học đều và lâu: luyện đi�
 
 | Đăng ký | Hôm nay |
 |---|---|
-| ![Đăng ký](docs/images/02-register.png) | ![Hôm nay](docs/images/03-today.png) |
+| ![Đăng ký](.github/images/02-register.png) | ![Hôm nay](.github/images/03-today.png) |
 
 ### 2. Thêm từ mới vào bộ
 
@@ -81,7 +81,7 @@ Một từ có nhiều nghĩa, mỗi nghĩa là một thẻ ôn riêng. Từ đ�
 
 | Chi tiết bộ từ | Thêm từ nhiều nghĩa |
 |---|---|
-| ![Chi tiết bộ từ](docs/images/04-deck-detail.png) | ![Thêm từ](docs/images/05-add-word.png) |
+| ![Chi tiết bộ từ](.github/images/04-deck-detail.png) | ![Thêm từ](.github/images/05-add-word.png) |
 
 ### 3. Nhập từ bằng file CSV
 
@@ -89,13 +89,13 @@ Chọn file là hệ thống kiểm tra ngay (chưa ghi gì). File lỗi thì li
 
 | File có lỗi | Xem trước file đúng |
 |---|---|
-| ![Lỗi CSV](docs/images/06-import-errors.png) | ![Xem trước CSV](docs/images/07-import-preview.png) |
+| ![Lỗi CSV](.github/images/06-import-errors.png) | ![Xem trước CSV](.github/images/07-import-preview.png) |
 
 ### 4. Quét đoạn văn tìm từ mới
 
 Dán một đoạn tiếng Anh, Cassin trả về những từ bạn chưa học. Thành ngữ và cụm động từ được nhận nguyên cụm, kèm câu gốc trong đoạn văn làm ví dụ.
 
-![Quét đoạn văn](docs/images/08-scan.png)
+![Quét đoạn văn](.github/images/08-scan.png)
 
 ### 5. Ôn thẻ Leitner
 
@@ -103,7 +103,7 @@ Mặt trước là từ và phiên âm, mặt sau là nghĩa, câu ví dụ và 
 
 | Mặt trước | Mặt sau |
 |---|---|
-| ![Mặt trước thẻ](docs/images/09-review-front.png) | ![Mặt sau thẻ](docs/images/10-review-back.png) |
+| ![Mặt trước thẻ](.github/images/09-review-front.png) | ![Mặt sau thẻ](.github/images/10-review-back.png) |
 
 ### 6. Giao diện tối
 
@@ -111,7 +111,7 @@ Bấm **Giao diện tối** ở sidebar: màn hình loang tròn từ chỗ bấm
 
 | Hôm nay | Đọc hiểu |
 |---|---|
-| ![Trang Hôm nay, giao diện tối](docs/images/12-dark-today.png) | ![Danh sách bài đọc, giao diện tối](docs/images/15-reading.png) |
+| ![Trang Hôm nay, giao diện tối](.github/images/12-dark-today.png) | ![Danh sách bài đọc, giao diện tối](.github/images/15-reading.png) |
 
 ### 7. Chat tư vấn realtime
 
@@ -119,16 +119,16 @@ Học viên bấm **Liên hệ** ở góc dưới phải để nhắn với đ�
 
 | Học viên (đang thấy admin soạn tin) | Admin: Hộp thư |
 |---|---|
-| ![Khung chat của học viên](docs/images/13-support-chat.png) | ![Hộp thư của admin](docs/images/14-admin-inbox.png) |
+| ![Khung chat của học viên](.github/images/13-support-chat.png) | ![Hộp thư của admin](.github/images/14-admin-inbox.png) |
 
 ## Công nghệ
 
 | Phần | Công nghệ |
 |---|---|
 | **Backend** | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security, AMQP, WebSocket), JJWT 0.13, Apache Commons CSV, Lombok |
-| **Realtime** | WebSocket + STOMP (simple broker của Spring) cho chat tư vấn; client `@stomp/stompjs` ([chi tiết](docs/support-chat.md)) |
+| **Realtime** | WebSocket + STOMP (simple broker của Spring) cho chat tư vấn; client `@stomp/stompjs` |
 | **Message broker** | RabbitMQ 4 (Docker): hàng đợi sự kiện huy hiệu, retry + dead-letter ([chi tiết](backend/docs/rabbitmq.md)) |
-| **Database** | PostgreSQL 16, Flyway (20 migration), Hibernate `ddl-auto: validate`, optimistic locking |
+| **Database** | PostgreSQL 16, Flyway (22 migration), Hibernate `ddl-auto: validate`, optimistic locking |
 | **Dịch vụ ngoài** | Google Identity Services (đăng nhập Google), Brevo (email mã OTP), Cloudinary (ảnh đại diện). Cả ba đều tùy chọn: để trống cấu hình thì tính năng đó tự tắt |
 | **Frontend** | Angular 22 (standalone component, signals, `rxResource`, OnPush), Tailwind CSS 4 + SCSS, TypeScript 6, View Transitions API (hiệu ứng đổi theme) |
 | **Test** | JUnit 5, Mockito, AssertJ, Testcontainers (backend); Vitest (frontend) |
@@ -185,7 +185,7 @@ cassin/
 │   │                                 report · badge · chat · admin · common
 │   ├── src/main/resources/
 │   │   ├── application.yml
-│   │   └── db/migration/             V1 → V20 (Flyway)
+│   │   └── db/migration/             V1 → V22 (Flyway)
 │   ├── src/test/java/com/cassin/     unit test + *IT (PostgreSQL thật, WebSocket thật)
 │   └── .env.example                  Mẫu biến môi trường cho máy dev
 ├── frontend/
@@ -195,18 +195,11 @@ cassin/
 │       ├── layout/                   app-shell · sidebar · bottom-nav · chat-widget
 │       └── features/                 today · review · decks · library · scan · practice · grammar
 │                                     reading · badges · account · admin · auth · landing
-├── docs/
-│   ├── local-dev.md                  Khởi động / tắt dự án, xử lý sự cố
-│   ├── google-login-otp.md           Đăng nhập Google + mã OTP: luồng, cấu hình
-│   ├── support-chat.md               Chat tư vấn: WebSocket, STOMP, xác thực, deploy
-│   ├── images/                       Ảnh trong README
-│   └── badges/                       Design pattern huy hiệu + trang xem trước
+├── .github/images/                   Ảnh trong README
 └── docker-compose.yml                RabbitMQ
 ```
 
 ## Chạy dự án
-
-Bản đầy đủ từng bước (khởi động, tắt, xử lý sự cố): [`docs/local-dev.md`](docs/local-dev.md).
 
 ### Cách nhanh: chỉ xem giao diện (không cần backend)
 
@@ -274,7 +267,7 @@ API chạy ở http://localhost:8080. Cấu hình bằng biến môi trường (
 | `RABBIT_ENABLED` | `true` | `false`: xét huy hiệu bằng `@Async`, không cần RabbitMQ |
 | `RABBIT_HOST` / `RABBIT_PORT` | `localhost` / `5672` | Địa chỉ RabbitMQ |
 | `RABBIT_USERNAME` / `RABBIT_PASSWORD` | `cassin` / `cassin` | Tài khoản RabbitMQ (khớp `docker-compose.yml`) |
-| `GOOGLE_CLIENT_ID` | trống | Client ID loại *Web application* của Google. Để trống thì ẩn nút **Đăng nhập bằng Google** ([hướng dẫn](docs/google-login-otp.md)) |
+| `GOOGLE_CLIENT_ID` | trống | Client ID loại *Web application* của Google. Để trống thì ẩn nút **Đăng nhập bằng Google** |
 | `BREVO_API_KEY` | trống | API key Brevo để gửi mã OTP qua email. Để trống thì mã chỉ in ra log backend |
 | `MAIL_SENDER_EMAIL` / `MAIL_SENDER_NAME` | `no-reply@cassin.local` / `Cassin` | Người gửi email (phải là địa chỉ đã xác minh trong Brevo) |
 | `CHAT_ALLOWED_ORIGINS` | `http://localhost:4200` | Trang web được mở WebSocket chat, phân tách bằng dấu phẩy. **Đặt domain thật khi deploy** |
@@ -358,18 +351,13 @@ Mỗi luồng chính có một tài liệu giải thích luồng chạy, thuật
 | Đăng ký, đăng nhập, JWT | [`backend/docs/auth.md`](backend/docs/auth.md) |
 | Refresh token xoay vòng | [`backend/docs/refresh-token.md`](backend/docs/refresh-token.md) |
 | Thiết bị đang đăng nhập | [`backend/docs/sessions.md`](backend/docs/sessions.md) |
-| Đăng nhập Google + mã OTP khi đăng ký | [`docs/google-login-otp.md`](docs/google-login-otp.md) |
-| Chat tư vấn realtime (WebSocket, STOMP) | [`docs/support-chat.md`](docs/support-chat.md) |
-| Luyện nghe: dữ liệu, giới hạn audio, sinh audio bằng Kokoro TTS | [`docs/listening.md`](docs/listening.md) |
-| Deploy thử miễn phí (Render + Neon + EmailJS) | [`docs/deploy.md`](docs/deploy.md) |
 | Thêm từ mới vào bộ | [`backend/docs/word-create.md`](backend/docs/word-create.md) |
 | Nhập từ bằng file CSV | [`backend/docs/word-import.md`](backend/docs/word-import.md) |
 | Quét đoạn văn tìm từ mới | [`backend/docs/text-scan.md`](backend/docs/text-scan.md) |
 | Ôn thẻ Leitner | [`backend/docs/review-leitner.md`](backend/docs/review-leitner.md) |
 | Cấu trúc frontend, chế độ mock | [`frontend/README.md`](frontend/README.md) |
-| Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`docs/badges/README.md`](docs/badges/README.md), [`backend/docs/badge.md`](backend/docs/badge.md) |
+| Huy hiệu: luật, hình ảnh, bảng màu, API, luồng | [`backend/docs/badge.md`](backend/docs/badge.md) |
 | Sự kiện huy hiệu qua RabbitMQ | [`backend/docs/rabbitmq.md`](backend/docs/rabbitmq.md) |
-| Khởi động / tắt dự án trên máy dev, xử lý sự cố | [`docs/local-dev.md`](docs/local-dev.md) |
 
 ## Hướng phát triển
 

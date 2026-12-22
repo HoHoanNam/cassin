@@ -1,4 +1,4 @@
-# [THÊM] Render Blueprint: New → Blueprint → chọn repo này. Hướng dẫn đầy đủ: docs/deploy.md
+# [THÊM] Render Blueprint: New → Blueprint → chọn repo này. Hướng dẫn deploy nằm trong tài liệu nội bộ (không có trên repo)
 # Biến có "sync: false" là bí mật: Render hỏi giá trị lúc tạo, KHÔNG ghi vào repo.
 services:
   - type: web

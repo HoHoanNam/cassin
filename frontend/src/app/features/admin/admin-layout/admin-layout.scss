@@ -29,7 +29,7 @@
   align-items: center;
   gap: 8px;
   min-height: 52px;
-  padding: 0 14px;
+  padding: 0 12px; /* [SỬA] 14 → 12: đủ chỗ cho tab thứ 8 */
   border-bottom: 2.5px solid transparent;
   color: var(--ink-soft);
   font-size: 15px;
