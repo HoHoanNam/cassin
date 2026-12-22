@@ -71,7 +71,7 @@ gặp 401 không tự refresh. Nay chỉ `login`, `register`, `refresh`, `logout
 
 | Giới hạn | Hướng mở rộng |
 |---|---|
-| Thu hồi phiên chặn refresh ngay, nhưng access token đã cấp còn dùng được tối đa 15 phút | Đưa `familyId` vào JWT, filter kiểm tra họ còn sống (thêm 1 truy vấn mỗi request) |
+| ~~Thu hồi phiên chặn refresh ngay, nhưng access token đã cấp còn dùng được tối đa 15 phút~~ | Đã xử lý: JWT có claim `sid` = `familyId`, filter kiểm họ còn sống qua `AccountStateCache` (nhớ 30 giây, xóa sau mỗi lần thu hồi). Chi tiết: [refresh-token.md, mục 7](refresh-token.md#7-thu-hồi-phiên-đăng-xuất-đổi-mật-khẩu-dọn-dẹp) |
 | Không giới hạn số thiết bị | Đăng nhập thứ N+1 tự thu hồi họ hoạt động lâu nhất |
 | Không lưu IP / vị trí | Cố ý: dữ liệu cá nhân, không cần cho một trang học từ vựng |
 
@@ -81,4 +81,4 @@ gặp 401 không tự refresh. Nay chỉ `login`, `register`, `refresh`, `logout
 |---|---|
 | `DeviceLabelTest` | 13 UA thật → nhãn, gồm các ca "mượn tên" (Edge/Opera/Samsung chứa Chrome, iPad chứa Mac OS X) |
 | `RefreshTokenTest`, `RefreshTokenServiceTest` | Cắt UA 255 ký tự; xoay vòng chép thiết bị + lúc đăng nhập; current; 404; giữ phiên hiện tại |
-| `SessionIT` | 8 kịch bản qua HTTP + PostgreSQL: danh sách, refresh giữ id, đăng xuất 1 / chính mình / người khác, đăng xuất mọi thiết bị khác, thiếu Bearer → 401, đăng xuất + đổi mật khẩu |
+| `SessionIT` | 8 kịch bản qua HTTP + PostgreSQL: danh sách, refresh giữ id, đăng xuất 1 / chính mình / người khác, đăng xuất mọi thiết bị khác, thiếu Bearer → 401, đăng xuất + đổi mật khẩu. Thiết bị bị đăng xuất: access token đang cầm nhận **401 ngay** |

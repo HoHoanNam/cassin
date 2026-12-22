@@ -253,6 +253,36 @@ R2 bị thu hồi < 10 giây  VÀ  họ vẫn còn token sống (existsByFamilyI
 
 Response của `/api/me/password` đặt được cookie có `Path=/api/auth`: path chỉ quyết định cookie được **gửi đi** ở đâu, không giới hạn nơi **đặt** nó.
 
+### Access token của phiên bị thu hồi cũng hết dùng NGAY
+
+Thu hồi refresh token chỉ chặn lần **refresh** kế tiếp. Access token đã cấp (lưu ở `localStorage`, sống 15 phút) vẫn
+hợp lệ về chữ ký, nên trước đây thiết bị bị đăng xuất vẫn dùng app tiếp tới 15 phút, tải lại trang cũng không văng ra.
+
+Cách chặn: gắn access token với **họ** của refresh token đi kèm.
+
+```
+Đăng nhập / refresh ──▶ AuthService.tokensFor ──▶ JwtService.generate(user, familyId)
+                                                    JWT có thêm claim "sid" = familyId (một thiết bị)
+
+Mỗi request ──▶ JwtAuthenticationFilter ──▶ AccountStateCache.get(userId, sid)
+                                              │  nhớ 30 giây: role, locked, các familyId CHƯA bị thu hồi
+                                              │  sid không có trong danh sách → đọc lại DB đúng 1 lần
+                                              │  (thiết bị vừa đăng nhập sau lúc nhớ) → vẫn không có → 401
+                                              ▼
+                              refresh_tokens: SELECT DISTINCT family_id WHERE user_id = ? AND revoked_at IS NULL
+```
+
+| Điểm | Lý do |
+|---|---|
+| Mọi chỗ thu hồi (`endSession`, `revokeSession`, `revokeOtherSessions`, `revokeAll`, phát hiện dùng lại token, bị khóa giữa chừng) gọi `accountStates.evictAfterCommit(userId)` | Xóa bản nhớ **sau commit**: xóa sớm hơn thì request chạy song song có thể nạp lại dữ liệu cũ và nhớ thêm 30 giây |
+| `AccountStateCache` được inject vào `RefreshTokenService` qua **setter** | Giữ nguyên `new RefreshTokenService(repository, properties, clock)` trong unit test (test không đặt → bỏ qua) |
+| Danh sách họ chỉ xét `revoked_at IS NULL`, không xét hạn 14 ngày | Access token tự hết hạn sau 15 phút; điều cần biết chỉ là phiên có bị **thu hồi** không. Không phụ thuộc đồng hồ (test tua ngày không bị ảnh hưởng) |
+| Token không có `sid` (cấp trước bản sửa) | Bỏ qua bước kiểm phiên, tự hết hạn trong ≤ 15 phút |
+| WebSocket chat | `StompAuthInterceptor` kiểm cùng cách ở CONNECT, SEND, SUBSCRIBE |
+
+Hệ quả cho FE: sau khi đổi mật khẩu, access token đang cầm thuộc họ đã bị thu hồi → request kế tiếp nhận 401 →
+interceptor refresh bằng cookie mới (họ mới) → gửi lại. Người dùng không thấy gì, chỉ tốn thêm một lượt gọi.
+
 **Job dọn dẹp chạy ở mọi instance** khi deploy nhiều máy. Câu `DELETE` chạy hai lần vẫn đúng (lần sau xóa 0 dòng), nên chưa cần khóa phân tán (ShedLock). Phải có `@EnableScheduling` (`common/SchedulingConfig`), thiếu thì `@Scheduled` bị bỏ qua mà không báo lỗi.
 
 ### Cookie
@@ -298,7 +328,7 @@ Set-Cookie: cassin_refresh=<43 ký tự>; Path=/api/auth; Max-Age=1209600; HttpO
 
 | Giới hạn | Ghi chú | Hướng xử lý |
 |---|---|---|
-| Access token sống tiếp tới hết hạn sau khi thu hồi | Bản chất của JWT stateless | Giữ TTL ngắn; cần tức thì thì thêm danh sách đen theo `jti` (tra Redis mỗi request) |
+| ~~Access token sống tiếp tới hết hạn sau khi thu hồi~~ | Đã xử lý: claim `sid` + `AccountStateCache` (xem mục 7) | Nhiều instance: mỗi máy có bản nhớ riêng, máy không nhận lệnh thu hồi trễ tối đa 30 giây → chuyển cache sang Redis hoặc phát sự kiện evict |
 | **Không có hạn tuyệt đối** cho cả họ | Kẻ trộm refresh liên tục thì giữ phiên tới khi người thật refresh lại | Lưu thời điểm đăng nhập vào mỗi dòng, từ chối khi quá N ngày (vd 30) |
 | ~~Chưa liệt kê / thu hồi từng thiết bị~~ | Đã có (V16) | Xem [sessions.md](sessions.md): `GET/DELETE /api/auth/sessions` |
 | Chưa giới hạn số lần gọi `/refresh`, `/login` | — | Rate limit (Bucket4j) theo IP |
@@ -364,4 +394,4 @@ curl.exe -i -b jar.txt -X POST http://localhost:8080/api/auth/refresh           
 10. Vì sao `rotate` cần `noRollbackFor`, và vì sao `AuthService.refresh` không được có `@Transactional`?
 11. Đổi mật khẩu: vì sao thu hồi tất cả **trước** rồi mới mở phiên mới?
 12. Vì sao job dọn dẹp không xóa token đã thu hồi?
-13. Sau khi thu hồi, access token còn dùng được bao lâu? Muốn chặn ngay thì làm gì?
+13. Sau khi thu hồi, vì sao access token cũ bị từ chối ngay? Claim `sid` và `AccountStateCache` làm gì, vì sao phải evict **sau commit**?

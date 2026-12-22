@@ -300,8 +300,8 @@ Vài chi tiết hay bị hỏi:
 
 | Giới hạn | Vì sao | Hướng xử lý |
 |---|---|---|
-| **Không thu hồi được token** (đăng xuất chỉ xóa ở FE; đổi mật khẩu / bị hạ quyền thì token cũ vẫn dùng được tới hết hạn) | Stateless: server không lưu token | Access token ngắn (5–15 phút) + refresh token lưu DB, thu hồi được; hoặc danh sách đen theo `jti` |
-| **`role` trong token cũ** | Hạ `ADMIN` → `USER` trong DB nhưng token vẫn ghi `ADMIN` tới hết giờ | Như trên, hoặc kiểm tra role từ DB cho `/api/admin/**` |
+| ~~**Không thu hồi được token**~~ | Đã xử lý: refresh token lưu DB ([refresh-token.md](refresh-token.md)); access token mang claim `sid`, filter từ chối ngay khi phiên bị thu hồi | — |
+| ~~**`role` trong token cũ**~~ | Đã xử lý: filter lấy role và trạng thái khóa từ DB qua `AccountStateCache` (nhớ 30 giây, xóa ngay khi admin đổi) | Nhiều instance: chuyển cache sang Redis |
 | **Chênh lệch thời gian khi dò email**: email không tồn tại → bỏ qua BCrypt → trả lời nhanh hơn ~100ms | `filter(...)` chỉ chạy khi tìm thấy user | Vẫn gọi `matches` với một chuỗi băm giả khi không tìm thấy user |
 | **Đăng ký vẫn lộ email đã tồn tại** (`EMAIL_TAKEN`) | Đánh đổi có chủ đích: người dùng cần biết vì sao không đăng ký được | Luồng xác minh qua email ("nếu email hợp lệ, chúng tôi đã gửi thư") |
 | **Không giới hạn số lần đăng nhập sai** | Chưa làm | Rate limit theo IP + email (Bucket4j), khóa tạm sau N lần sai |
