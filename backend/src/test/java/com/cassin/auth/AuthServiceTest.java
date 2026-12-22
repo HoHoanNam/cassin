@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,7 +54,7 @@ class AuthServiceTest {
   void login_ok_accessTokenInBody_refreshTokenReturnedSeparately() {
     when(userRepository.findByEmail("nam@gmail.com")).thenReturn(Optional.of(user));
     when(passwordEncoder.matches("12345678", user.getPasswordHash())).thenReturn(true);
-    when(jwtService.generate(user)).thenReturn("access-jwt");
+    when(jwtService.generate(eq(user), any())).thenReturn("access-jwt");
     when(jwtProperties.accessTokenTtl()).thenReturn(Duration.ofMinutes(15));
     when(refreshTokenService.startSession(user, "Chrome-UA")).thenReturn("refresh-raw");
 
@@ -89,7 +90,7 @@ class AuthServiceTest {
   void refresh_rotatesToken_andIssuesAccessTokenFromCurrentUserState() {
     user.promoteToAdmin();   // role trong DB đã đổi kể từ lần đăng nhập trước
     when(refreshTokenService.rotate("old-raw")).thenReturn(new RefreshTokenService.Rotation(user, "new-raw"));
-    when(jwtService.generate(user)).thenReturn("access-jwt-2");
+    when(jwtService.generate(eq(user), any())).thenReturn("access-jwt-2");
     when(jwtProperties.accessTokenTtl()).thenReturn(Duration.ofMinutes(15));
 
     AuthTokens tokens = authService.refresh("old-raw");
@@ -105,7 +106,7 @@ class AuthServiceTest {
     when(refreshTokenService.rotate("old-raw")).thenThrow(reused);
 
     assertError(() -> authService.refresh("old-raw"), HttpStatus.UNAUTHORIZED, "REFRESH_REUSED");
-    verify(jwtService, never()).generate(any());
+    verify(jwtService, never()).generate(any(), any());
   }
 
   @Test
@@ -189,7 +190,7 @@ class AuthServiceTest {
   void verifyEmail_correctCode_marksVerified_andStartsSession() {
     User pending = User.pendingRegistration("cho@gmail.com", "hash", "Chờ");
     when(userRepository.findByEmail("cho@gmail.com")).thenReturn(Optional.of(pending));
-    when(jwtService.generate(pending)).thenReturn("access-jwt");
+    when(jwtService.generate(eq(pending), any())).thenReturn("access-jwt");
     when(jwtProperties.accessTokenTtl()).thenReturn(Duration.ofMinutes(15));
     when(refreshTokenService.startSession(pending, "UA")).thenReturn("refresh-raw");
 
@@ -240,7 +241,7 @@ class AuthServiceTest {
   // ======================= [THÊM] Đăng nhập Google =======================
 
   private void stubTokens() {
-    when(jwtService.generate(any())).thenReturn("access-jwt");
+    when(jwtService.generate(any(), any())).thenReturn("access-jwt");
     when(jwtProperties.accessTokenTtl()).thenReturn(Duration.ofMinutes(15));
     when(refreshTokenService.startSession(any(), any())).thenReturn("refresh-raw");
   }

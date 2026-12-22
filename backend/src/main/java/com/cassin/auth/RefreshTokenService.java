@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,6 +59,29 @@ public class RefreshTokenService {
   private final RefreshTokenProperties properties;
   private final Clock clock;
   private final SecureRandom random = new SecureRandom(); // không final-inject: có giá trị sẵn
+  /**
+   * [THÊM] Thu hồi phiên xong phải báo cache để access token của thiết bị đó bị từ chối ngay.
+   * Inject qua setter (không qua constructor) để giữ nguyên new RefreshTokenService(repository, properties, clock)
+   * trong test; test không đặt thì null → bỏ qua.
+   */
+  private AccountStateCache accountStates;
+
+  @Autowired
+  void setAccountStates(AccountStateCache accountStates) {
+    this.accountStates = accountStates;
+  }
+
+  private void sessionsChanged(Long userId) {
+    if (accountStates != null) {
+      accountStates.evictAfterCommit(userId);
+    }
+  }
+
+  /** [THÊM] familyId (thiết bị) của refresh token vừa phát, để ghi vào access token (claim "sid"). null nếu không thấy. */
+  @Transactional(readOnly = true)
+  public UUID familyOf(String rawToken) {
+    return find(rawToken).map(RefreshToken::getFamilyId).orElse(null);
+  }
 
   public record Rotation(User user, String refreshToken) {
   }
@@ -129,6 +153,7 @@ public class RefreshTokenService {
       // Token cũ bị dùng lại: hoặc người dùng thật, hoặc kẻ đánh cắp đang cầm token cũ.
       // Không biết ai là ai → khóa cả họ, cả hai đều phải đăng nhập lại.
       repository.revokeFamily(current.getFamilyId(), now);
+      sessionsChanged(current.getUser().getId()); // [THÊM]
       throw unauthorized("REFRESH_REUSED", "Phiên đăng nhập đã bị thu hồi, vui lòng đăng nhập lại");
     }
     if (current.isExpired(now)) {
@@ -137,6 +162,7 @@ public class RefreshTokenService {
     // [THÊM] Bị khóa giữa chừng: thu hồi phiên này (noRollbackFor giữ lại lệnh thu hồi) rồi báo lý do
     if (current.getUser().isLocked()) {
       repository.revokeFamily(current.getFamilyId(), now);
+      sessionsChanged(current.getUser().getId()); // [THÊM]
       requireNotLocked(current.getUser());
     }
     // Compare-and-set: chỉ một trong hai request chạy song song thu hồi được token này.
@@ -153,7 +179,10 @@ public class RefreshTokenService {
   /** Đăng xuất: thu hồi cả họ của token đang cầm. Token rỗng / không tìm thấy thì bỏ qua (đăng xuất luôn thành công). */
   @Transactional
   public void endSession(String rawToken) {
-    find(rawToken).ifPresent(token -> repository.revokeFamily(token.getFamilyId(), clock.instant()));
+    find(rawToken).ifPresent(token -> {
+      repository.revokeFamily(token.getFamilyId(), clock.instant());
+      sessionsChanged(token.getUser().getId()); // [THÊM]
+    });
   }
 
   // [THÊM]
@@ -161,6 +190,7 @@ public class RefreshTokenService {
   @Transactional
   public void revokeAll(Long userId) {
     repository.revokeAllForUser(userId, clock.instant());
+    sessionsChanged(userId); // [THÊM]
   }
 
   // ===== [THÊM] Quản lý phiên: GET / DELETE /api/auth/sessions =====
@@ -187,6 +217,7 @@ public class RefreshTokenService {
     if (repository.revokeFamilyOfUser(familyId, userId, clock.instant()) == 0) {
       throw new BusinessException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND", "Không tìm thấy phiên đăng nhập");
     }
+    sessionsChanged(userId); // [THÊM]
     return familyId.equals(currentFamily(userId, rawToken));
   }
 
@@ -200,9 +231,11 @@ public class RefreshTokenService {
   public int revokeOtherSessions(Long userId, String rawToken) {
     UUID keep = currentFamily(userId, rawToken);
     Instant now = clock.instant();
-    return keep == null
+    int revoked = keep == null
         ? repository.revokeAllForUser(userId, now)
         : repository.revokeOthers(userId, keep, now);
+    sessionsChanged(userId); // [THÊM]
+    return revoked;
   }
 
   /** Họ của cookie đang gửi lên, chỉ khi cookie thuộc đúng user đang đăng nhập. */

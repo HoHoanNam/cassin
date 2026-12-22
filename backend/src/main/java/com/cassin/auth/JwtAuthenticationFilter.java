@@ -51,13 +51,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // [THÊM] Token hợp lệ chưa đủ: tài khoản phải còn và không bị khóa. Vai trò lấy theo DB
         // (admin vừa hạ quyền thì có hiệu lực ngay, không đợi token 15 phút hết hạn).
-        var state = accountStates.get(fromToken.id()).filter(s -> !s.locked());
+        // [SỬA] Thêm sessionId: thiết bị đã bị đăng xuất (refresh token bị thu hồi) thì access token cũng hết dùng NGAY.
+        var state = accountStates.get(fromToken.id(), fromToken.sessionId()).filter(s -> !s.locked());
         if (state.isEmpty()) {
           SecurityContextHolder.clearContext();
           chain.doFilter(request, response);
           return;
         }
-        AuthUser user = new AuthUser(fromToken.id(), fromToken.email(), state.get().role());
+        AuthUser user = new AuthUser(fromToken.id(), fromToken.email(), state.get().role(), fromToken.sessionId());
 
         // Spring Security quy ước vai trò có tiền tố "ROLE_".
         // Nhờ vậy luật hasRole("ADMIN") trong SecurityConfig khớp với "ROLE_ADMIN" ở đây.

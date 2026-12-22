@@ -180,14 +180,16 @@ public class AuthService {
     return tokensFor(rotation.user(), rotation.refreshToken());
   }
 
-  /** [THÊM] Đăng xuất: thu hồi cả họ của refresh token đang cầm. Access token còn sống tối đa 15 phút. */
+  /** [THÊM] Đăng xuất: thu hồi cả họ của refresh token đang cầm. [SỬA] Access token của thiết bị này hết dùng ngay. */
   public void logout(String refreshToken) {
     refreshTokenService.endSession(refreshToken);
   }
 
   private AuthTokens tokensFor(User user, String refreshToken) {
     LoginResponse body = new LoginResponse(
-        jwtService.generate(user),
+        // [SỬA] Gắn access token với thiết bị (familyId của refresh token đi kèm): thiết bị bị đăng xuất
+        // thì access token cũng bị từ chối ngay, không còn dùng tiếp tới hết 15 phút.
+        jwtService.generate(user, refreshTokenService.familyOf(refreshToken)),
         "Bearer",
         jwtProperties.accessTokenTtl().toSeconds(),
         UserResponse.from(user));

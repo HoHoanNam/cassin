@@ -3,7 +3,8 @@ import { Session } from './session.models';
 
 /**
  * [THÊM] Quản lý người dùng (admin). Khớp package com.cassin.user.admin.dto ở backend.
- * Trạng thái suy ra theo thứ tự ưu tiên: bị khóa > chưa xác minh email > hoạt động.
+ * Trạng thái TÀI KHOẢN suy ra theo thứ tự ưu tiên: bị khóa > chưa xác minh email > bình thường.
+ * Không phải trạng thái online: ai đang đăng nhập xem ở cột "Thiết bị".
  */
 export type UserStatus = 'ACTIVE' | 'LOCKED' | 'UNVERIFIED';
 export type SignInProvider = 'PASSWORD' | 'GOOGLE';
@@ -99,7 +100,7 @@ export interface AdminUserQuery {
 }
 
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
-  ACTIVE: 'Hoạt động',
+  ACTIVE: 'Bình thường', // [SỬA] trạng thái TÀI KHOẢN (không khóa), không phải "đang online"
   LOCKED: 'Đã khóa',
   UNVERIFIED: 'Chưa xác minh',
 };

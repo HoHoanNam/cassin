@@ -57,7 +57,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     if (!(accessor.getUser() instanceof StompPrincipal principal)) {
       throw new MessageDeliveryException("Chưa đăng nhập");
     }
-    requireActive(principal.user().id()); // [THÊM]
+    requireActive(principal.user()); // [THÊM]
     if (command == StompCommand.SUBSCRIBE) {
       checkSubscription(accessor.getDestination(), principal.user());
     }
@@ -70,7 +70,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     }
     try {
       AuthUser user = jwtService.parse(header.substring(BEARER.length()).trim());
-      requireActive(user.id()); // [THÊM]
+      requireActive(user); // [THÊM]
       return user;
     } catch (JwtException | IllegalArgumentException e) {
       // Hết hạn / sai chữ ký: client lấy token mới (refresh) rồi kết nối lại.
@@ -78,10 +78,13 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     }
   }
 
-  /** [THÊM] WebSocket sống lâu hơn access token: kiểm lại trạng thái tài khoản ở mỗi khung tin. */
-  private void requireActive(Long userId) {
-    if (accountStates.get(userId).filter(s -> !s.locked()).isEmpty()) {
-      throw new MessageDeliveryException("Tài khoản đã bị khóa hoặc không còn tồn tại");
+  /**
+   * [THÊM] WebSocket sống lâu hơn access token: kiểm lại ở mỗi khung tin rằng tài khoản còn, không bị khóa
+   * và [SỬA] thiết bị này chưa bị đăng xuất.
+   */
+  private void requireActive(AuthUser user) {
+    if (accountStates.get(user.id(), user.sessionId()).filter(s -> !s.locked()).isEmpty()) {
+      throw new MessageDeliveryException("Tài khoản đã bị khóa, bị đăng xuất hoặc không còn tồn tại");
     }
   }
 

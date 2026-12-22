@@ -108,10 +108,11 @@ class AdminUserIT {
   }
 
   @Test
-  @DisplayName("Đăng xuất mọi thiết bị: refresh hết hiệu lực nhưng tài khoản không bị khóa")
+  @DisplayName("Đăng xuất mọi thiết bị: refresh VÀ access token đang cầm hết hiệu lực ngay, tài khoản không bị khóa")
   void logoutAll() throws Exception {
     ApiSession lan = api.newLearner();
-    api.login(lan.email(), ApiClient.PASSWORD, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)");
+    ApiSession iphone = api.login(lan.email(), ApiClient.PASSWORD, "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)");
+    send(iphone, get("/api/me")).andExpect(status().isOk()); // thiết bị vừa đăng nhập dùng được ngay (cache tự nạp lại)
     long lanId = idOf(lan);
     send(admin, get("/api/admin/users/" + lanId)).andExpect(jsonPath("$.sessions", hasSize(2)));
 
@@ -120,6 +121,9 @@ class AdminUserIT {
         .andExpect(jsonPath("$.actions[0].action").value("LOGOUT_ALL"))
         .andExpect(jsonPath("$.actions[0].detail").value("2 thiết bị"));
     mvc.perform(post("/api/auth/refresh").cookie(lan.refreshCookie())).andExpect(status().isUnauthorized());
+    // [THÊM] Access token đang cầm (còn hạn 15 phút) cũng bị từ chối NGAY, không dùng tiếp được nữa
+    send(lan, get("/api/me")).andExpect(status().isUnauthorized());
+    send(iphone, get("/api/me")).andExpect(status().isUnauthorized());
     login(lan.email()).andExpect(status().isOk());
   }
 
@@ -133,7 +137,10 @@ class AdminUserIT {
     send(admin, patch("/api/admin/users/" + lanId + "/role"), "{\"role\": \"ADMIN\"}")
         .andExpect(jsonPath("$.role").value("ADMIN"))
         .andExpect(jsonPath("$.actions[0].detail").value("USER → ADMIN"));
-    send(lan, get("/api/admin/users")).andExpect(status().isOk()); // token cũ ghi USER nhưng DB giờ là ADMIN
+    // [SỬA] Đổi vai trò thu hồi mọi phiên → token cũ bị từ chối ngay; đăng nhập lại là có quyền mới
+    send(lan, get("/api/admin/users")).andExpect(status().isUnauthorized());
+    lan = api.login(lan.email(), ApiClient.PASSWORD);
+    send(lan, get("/api/admin/users")).andExpect(status().isOk());
 
     // Admin khác không khóa / xóa được: phải hạ quyền trước
     send(admin, patch("/api/admin/users/" + lanId + "/lock"), "{\"reason\": \"x\"}")
@@ -143,6 +150,8 @@ class AdminUserIT {
 
     send(admin, patch("/api/admin/users/" + lanId + "/role"), "{\"role\": \"USER\"}")
         .andExpect(jsonPath("$.role").value("USER"));
+    send(lan, get("/api/admin/users")).andExpect(status().isUnauthorized());
+    lan = api.login(lan.email(), ApiClient.PASSWORD);
     send(lan, get("/api/admin/users")).andExpect(status().isForbidden());
   }
 
