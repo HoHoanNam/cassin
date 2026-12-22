@@ -1,0 +1,174 @@
+<a class="back" routerLink="/admin/users"><app-icon name="arrow-left" [size]="18" /> Người dùng</a>
+
+@if (user.hasValue()) {
+  @let u = user.value();
+  @let isAdmin = u.role === 'ADMIN';
+
+  <!-- Đầu trang: ai, trạng thái gì -->
+  <header class="card profile mt-4">
+    @if (u.avatarUrl) {
+      <img class="avatar" [src]="u.avatarUrl" alt="" />
+    } @else {
+      <span class="avatar" aria-hidden="true">{{ initial(u.displayName) }}</span>
+    }
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <h1 class="page-title m-0 min-w-0 break-words">{{ u.displayName }}</h1>
+        <span class="status" [attr.data-status]="u.status">{{ statusLabel[u.status] }}</span>
+        <span class="chip" [class.chip-admin]="isAdmin">{{ roleLabel[u.role] }}</span>
+        @if (u.self) { <span class="chip chip-self">Đây là bạn</span> }
+      </div>
+      <p class="m-0 mt-1 truncate text-ink-soft">{{ u.email }}</p>
+      @if (u.bio) { <p class="bio">{{ u.bio }}</p> }
+    </div>
+  </header>
+
+  @if (u.lock; as lock) {
+    <div class="lock-banner mt-4" role="status">
+      <app-icon name="lock" [size]="20" [strokeWidth]="2" />
+      <div class="min-w-0">
+        <p class="m-0 font-semibold">Tài khoản đang bị khóa</p>
+        <p class="m-0 mt-0.5">Lý do: {{ lock.reason }}</p>
+        <p class="m-0 mt-1 text-[13px] opacity-80">
+          {{ timeAgo(lock.lockedAt) }}@if (lock.lockedBy) { · bởi {{ lock.lockedBy }} }
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="layout mt-6">
+    <!-- ───── Cột trái: thông tin ───── -->
+    <div class="flex min-w-0 flex-col gap-6">
+      <section class="card section" aria-labelledby="account-heading">
+        <h2 id="account-heading" class="section-title">Tài khoản</h2>
+        <dl class="facts">
+          <div><dt>Mã</dt><dd>#{{ u.id }}</dd></div>
+          <div><dt>Đăng ký</dt><dd>{{ relativeDay(u.createdAt) }}</dd></div>
+          <div><dt>Đăng nhập cuối</dt><dd>{{ u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'Chưa ghi nhận' }}</dd></div>
+          <div><dt>Đăng nhập bằng</dt><dd>{{ providers(u) }}</dd></div>
+          <div>
+            <dt>Email</dt>
+            <dd [class.text-success]="u.emailVerified" [class.text-gold-ink]="!u.emailVerified">
+              {{ u.emailVerified ? 'Đã xác minh' : 'Chưa nhập mã xác minh' }}
+            </dd>
+          </div>
+          <div><dt>Học gần nhất</dt><dd>{{ u.stats.lastStudyDay ? relativeDay(u.stats.lastStudyDay) : 'Chưa học' }}</dd></div>
+          <div><dt>Số ngày có học</dt><dd>{{ u.stats.studyDays }}</dd></div>
+          <div><dt>Báo lỗi đã gửi</dt><dd>{{ u.stats.reports }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card section" aria-labelledby="stats-heading">
+        <h2 id="stats-heading" class="section-title">Học tập</h2>
+        <dl class="stats">
+          @for (t of statTiles; track t.label) {
+            <div class="stat">
+              <dt><app-icon [name]="t.icon" [size]="16" /> {{ t.label }}</dt>
+              <dd>{{ t.value(u.stats) }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="card section" aria-labelledby="devices-heading">
+        <h2 id="devices-heading" class="section-title">Thiết bị đang đăng nhập</h2>
+        @if (u.sessions.length === 0) {
+          <p class="m-0 mt-3 text-sm text-ink-soft">Không còn phiên nào. Lần tới người dùng phải đăng nhập lại.</p>
+        } @else {
+          <ul class="devices">
+            @for (s of u.sessions; track s.id) {
+              @let d = device(s);
+              <li class="device">
+                <span class="device-icon"><app-icon [name]="d.icon" [size]="20" /></span>
+                <div class="min-w-0">
+                  <p class="m-0 font-semibold">{{ d.label }}</p>
+                  <p class="m-0 mt-0.5 text-sm text-ink-soft">Đăng nhập {{ relativeDay(s.signedInAt) }} · hoạt động {{ timeAgo(s.lastActiveAt) }}</p>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <!-- ───── Cột phải: thao tác ───── -->
+    <aside class="flex min-w-0 flex-col gap-6">
+      <section class="card section" aria-labelledby="actions-heading">
+        <h2 id="actions-heading" class="section-title">Thao tác</h2>
+        @if (u.self) {
+          <p class="hint mt-3">Bạn không thể tự khóa, tự hạ quyền hay tự xóa mình. Nhờ một quản trị viên khác nếu cần.</p>
+        } @else {
+          <div class="actions mt-4">
+            <div class="action">
+              @if (u.lock) {
+                <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="pending.set('unlock')">
+                  <app-icon name="unlock" [size]="18" /> Mở khóa
+                </button>
+              } @else {
+                <button type="button" class="btn btn-secondary" [disabled]="busy() || isAdmin" (click)="pending.set('lock')">
+                  <app-icon name="lock" [size]="18" /> Khóa tài khoản
+                </button>
+                @if (isAdmin) { <p class="hint">Hạ xuống Học viên trước rồi mới khóa được.</p> }
+              }
+            </div>
+
+            <div class="action">
+              <button type="button" class="btn btn-secondary" [disabled]="busy() || u.sessions.length === 0" (click)="pending.set('logout')">
+                <app-icon name="logout" [size]="18" /> Đăng xuất mọi thiết bị
+              </button>
+              @if (u.sessions.length === 0) { <p class="hint">Không có thiết bị nào đang đăng nhập.</p> }
+            </div>
+
+            <div class="action">
+              <button type="button" class="btn btn-secondary" [disabled]="busy() || (!isAdmin && !!u.lock)" (click)="pending.set('role')">
+                <app-icon name="shield" [size]="18" /> {{ isAdmin ? 'Hạ xuống Học viên' : 'Cấp quyền quản trị' }}
+              </button>
+              @if (!isAdmin && u.lock) { <p class="hint">Mở khóa trước khi cấp quyền quản trị.</p> }
+            </div>
+          </div>
+
+          <div class="danger-zone mt-6">
+            <p class="m-0 font-semibold">Xóa vĩnh viễn</p>
+            <p class="m-0 mt-1 text-sm text-ink-soft">Xóa tài khoản cùng toàn bộ dữ liệu học. Không hoàn tác được.</p>
+            <button type="button" class="btn btn-danger btn-sm mt-3" [disabled]="busy() || isAdmin" (click)="pending.set('delete')">
+              <app-icon name="trash" [size]="16" /> Xóa tài khoản
+            </button>
+            @if (isAdmin) { <p class="hint">Hạ xuống Học viên trước rồi mới xóa được.</p> }
+          </div>
+        }
+      </section>
+
+      <section class="card section" aria-labelledby="log-heading">
+        <h2 id="log-heading" class="section-title">Nhật ký quản trị</h2>
+        @if (u.actions.length === 0) {
+          <p class="m-0 mt-3 text-sm text-ink-soft">Chưa có thao tác nào lên tài khoản này.</p>
+        } @else {
+          <ol class="log">
+            @for (a of u.actions; track a.id) {
+              <li class="log-item" [attr.data-action]="a.action">
+                <span class="log-dot"><app-icon [name]="actionIcon[a.action]" [size]="14" [strokeWidth]="2" /></span>
+                <div class="min-w-0">
+                  <p class="m-0 text-sm font-semibold">{{ actionLabel[a.action] }}</p>
+                  @if (a.detail) { <p class="m-0 text-sm text-ink-soft">{{ a.detail }}</p> }
+                  <p class="m-0 text-[12px] text-ink-faint">{{ timeAgo(a.createdAt) }} · {{ a.adminEmail ?? 'admin đã bị xóa' }}</p>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    </aside>
+  </div>
+
+  <app-lock-user-dialog [open]="pending() === 'lock'" [displayName]="u.displayName" [busy]="busy()"
+    (cancelled)="pending.set(null)" (confirmed)="doLock($event)" />
+  <app-delete-user-dialog [open]="pending() === 'delete'" [email]="u.email" [stats]="u.stats" [busy]="busy()"
+    (cancelled)="pending.set(null)" (confirmed)="doDelete($event)" />
+  @let c = confirm();
+  <app-confirm-dialog [open]="c !== null" [title]="c?.title ?? ''" [message]="c?.message ?? ''" [confirmLabel]="c?.label ?? ''"
+    [danger]="c?.danger ?? true" [busy]="busy()" (cancelled)="pending.set(null)" (confirmed)="doConfirm()" />
+} @else if (user.error()) {
+  <div class="card mt-4"><app-error-state title="Không tải được người dùng" (retry)="user.reload()" /></div>
+} @else {
+  <div class="mt-4"><app-skeleton variant="card" [rows]="3" /></div>
+}

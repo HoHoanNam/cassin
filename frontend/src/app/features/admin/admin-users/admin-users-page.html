@@ -1,0 +1,173 @@
+<h1 class="page-title">Người dùng</h1>
+<p class="mt-1 text-ink-soft">Xem ai đang học, khóa tài khoản vi phạm, cấp quyền quản trị. Thao tác có hiệu lực ngay, kể cả với phiên đang mở.</p>
+
+<!-- Số liệu: 3 ô đầu để xem, 3 ô sau bấm được để lọc nhanh -->
+<section class="mt-6" aria-label="Số liệu tài khoản">
+  @if (overview.hasValue()) {
+    @let o = overview.value();
+    <dl class="tiles">
+      @for (tile of tiles; track tile.key) {
+        @if (tile.filter) {
+          <button type="button" class="card tile tile-action" [class.tile-active]="isTileActive(tile)"
+            [class.tile-alert]="tile.key === 'locked' && o.locked > 0" [attr.aria-pressed]="isTileActive(tile)"
+            (click)="isTileActive(tile) ? clear() : applyTile(tile)">
+            <dt><app-icon [name]="tile.icon" [size]="16" /> {{ tile.label }}</dt>
+            <dd>{{ o[tile.key] }}</dd>
+          </button>
+        } @else {
+          <div class="card tile">
+            <dt><app-icon [name]="tile.icon" [size]="16" /> {{ tile.label }}</dt>
+            <dd>{{ o[tile.key] }}</dd>
+          </div>
+        }
+      }
+    </dl>
+  } @else if (overview.error()) {
+    <div class="card"><app-error-state title="Không tải được số liệu" (retry)="overview.reload()" /></div>
+  } @else {
+    <app-skeleton variant="card" [rows]="1" />
+  }
+</section>
+
+<!-- Tìm + lọc -->
+<div class="toolbar mt-6">
+  <label class="field search">
+    <span class="label">Tìm kiếm</span>
+    <span class="search-box">
+      <app-icon class="search-icon" name="search" [size]="18" />
+      <input class="input" type="search" placeholder="Email hoặc tên hiển thị" autocomplete="off"
+        [value]="qInput()" (input)="search($event)" />
+    </span>
+  </label>
+  <label class="field">
+    <span class="label">Vai trò</span>
+    <select class="input" (change)="pick(role, $event)">
+      <option value="" [selected]="!role()">Tất cả</option>
+      @for (r of roles; track r) { <option [value]="r" [selected]="role() === r">{{ roleLabel[r] }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span class="label">Trạng thái</span>
+    <select class="input" (change)="pick(status, $event)">
+      <option value="" [selected]="!status()">Tất cả</option>
+      @for (s of statuses; track s) { <option [value]="s" [selected]="status() === s">{{ statusLabel[s] }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span class="label">Đăng nhập bằng</span>
+    <select class="input" (change)="pick(provider, $event)">
+      <option value="" [selected]="!provider()">Tất cả</option>
+      @for (p of providers; track p) { <option [value]="p" [selected]="provider() === p">{{ providerLabel[p] }}</option> }
+    </select>
+  </label>
+  <label class="field">
+    <span class="label">Sắp xếp</span>
+    <select class="input" (change)="pickSort($event)">
+      @for (s of sorts; track s) { <option [value]="s" [selected]="sort() === s">{{ sortLabel[s] }}</option> }
+    </select>
+  </label>
+</div>
+
+<div class="mt-5">
+  @if (users.hasValue()) {
+    @let data = users.value();
+    <div class="mb-2 flex items-center justify-between gap-3 text-[13px] text-ink-soft">
+      <span>{{ data.totalElements }} tài khoản</span>
+      @if (filtered()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">
+          <app-icon name="close" [size]="16" /> Bỏ lọc
+        </button>
+      }
+    </div>
+
+    @if (data.content.length === 0) {
+      <div class="card">
+        <app-empty-state icon="users" title="Không có ai khớp bộ lọc" description="Thử bỏ bớt điều kiện hoặc tìm bằng một phần email.">
+          <button type="button" class="btn btn-secondary" (click)="clear()">Bỏ lọc</button>
+        </app-empty-state>
+      </div>
+    } @else {
+      <!-- Màn rộng: bảng -->
+      <div class="card table-wrap wide-only" [class.opacity-60]="users.isLoading()">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Người dùng</th>
+              <th scope="col">Vai trò</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col">Đăng nhập bằng</th>
+              <th scope="col" class="num">Thiết bị</th>
+              <th scope="col">Đăng ký</th>
+              <th scope="col">Lần đăng nhập cuối</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of data.content; track u.id) {
+              <tr class="row-link" (click)="open(u)">
+                <td>
+                  <a class="person" [routerLink]="['/admin/users', u.id]" (click)="$event.stopPropagation()">
+                    @if (u.avatarUrl) {
+                      <img class="avatar" [src]="u.avatarUrl" alt="" />
+                    } @else {
+                      <span class="avatar" aria-hidden="true">{{ initial(u.displayName) }}</span>
+                    }
+                    <span class="min-w-0">
+                      <span class="person-name">{{ u.displayName }}</span>
+                      <span class="person-email">{{ u.email }}</span>
+                    </span>
+                  </a>
+                </td>
+                <td><span class="chip" [class.chip-admin]="u.role === 'ADMIN'">{{ roleLabel[u.role] }}</span></td>
+                <td><span class="status" [attr.data-status]="u.status">{{ statusLabel[u.status] }}</span></td>
+                <td>
+                  <span class="providers">
+                    @if (u.hasPassword) { <span class="provider" title="Email + mật khẩu"><app-icon name="mail" [size]="16" /><span class="sr-only">Email + mật khẩu</span></span> }
+                    @if (u.googleLinked) { <span class="provider" title="Google"><app-icon name="google" [size]="16" /><span class="sr-only">Google</span></span> }
+                  </span>
+                </td>
+                <td class="num">{{ u.activeSessions }}</td>
+                <td class="text-ink-soft">{{ relativeDay(u.createdAt) }}</td>
+                <td class="text-ink-soft">{{ lastLogin(u) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Màn hẹp: thẻ -->
+      <ul class="card list-card narrow-only" [class.opacity-60]="users.isLoading()">
+        @for (u of data.content; track u.id) {
+          <li class="list-row flex-nowrap">
+            <a class="person min-w-0 flex-1" [routerLink]="['/admin/users', u.id]">
+              @if (u.avatarUrl) {
+                <img class="avatar" [src]="u.avatarUrl" alt="" />
+              } @else {
+                <span class="avatar" aria-hidden="true">{{ initial(u.displayName) }}</span>
+              }
+              <span class="min-w-0">
+                <span class="person-name">{{ u.displayName }}</span>
+                <span class="person-email">{{ u.email }}</span>
+                <span class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="status" [attr.data-status]="u.status">{{ statusLabel[u.status] }}</span>
+                  @if (u.role === 'ADMIN') { <span class="chip chip-admin">Quản trị</span> }
+                  <span class="text-[12px] text-ink-soft">{{ lastLogin(u) }}</span>
+                </span>
+              </span>
+            </a>
+            <app-icon class="text-ink-faint" name="chevron-right" />
+          </li>
+        }
+      </ul>
+
+      @if (data.totalPages > 1) {
+        <div class="mt-4">
+          <app-pager [page]="data.page" [totalPages]="data.totalPages" [disabled]="users.isLoading()" (pageChange)="page.set($event)" />
+        </div>
+      }
+    }
+  } @else if (users.error()) {
+    <div class="card"><app-error-state title="Không tải được danh sách người dùng" (retry)="users.reload()" /></div>
+  } @else {
+    <app-skeleton [rows]="6" />
+  }
+</div>

@@ -1,0 +1,295 @@
+/* [THÊM] Chi tiết người dùng */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink-soft);
+  font-size: 24px;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.bio {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.chip-admin {
+  background: var(--brand-wash);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.chip-self {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-status='ACTIVE'] {
+    color: var(--success-ink);
+  }
+
+  &[data-status='LOCKED'] {
+    color: var(--danger);
+  }
+
+  &[data-status='UNVERIFIED'] {
+    color: var(--gold-ink);
+  }
+}
+
+.lock-banner {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--danger-line);
+  border-radius: 12px;
+  background: var(--danger-wash);
+  color: var(--danger-dark);
+  font-size: 14px;
+}
+
+/* 2 cột khi đủ rộng: thông tin (rộng) | thao tác (hẹp, cố định) */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@container page (min-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.section {
+  padding: 20px 22px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px 20px;
+  margin: 16px 0 0;
+
+  dt {
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.stat {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--wash-soft);
+
+  dt {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.35;
+
+    app-icon {
+      flex: none;
+      margin-top: 1px;
+    }
+  }
+
+  dd {
+    margin: 6px 0 0;
+    font-family: var(--font-hand);
+    font-size: 28px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.devices {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.device-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--chip);
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.danger-zone {
+  padding-top: 18px;
+  border-top: 1px dashed var(--danger-line);
+}
+
+/* Nhật ký: đường dọc nối các chấm */
+.log {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    bottom: 0;
+    left: 12px;
+    width: 1px;
+    background: var(--line);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.log-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink-soft);
+}
+
+.log-item[data-action='LOCK'] .log-dot,
+.log-item[data-action='DELETE'] .log-dot {
+  background: var(--danger-wash);
+  color: var(--danger);
+}
+
+.log-item[data-action='UNLOCK'] .log-dot {
+  background: var(--success-wash);
+  color: var(--success-ink);
+}
+
+.log-item[data-action='CHANGE_ROLE'] .log-dot {
+  background: var(--brand-wash);
+  color: var(--brand);
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .device-icon {
+    display: none;
+  }
+}

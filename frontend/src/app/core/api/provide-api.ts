@@ -1,6 +1,7 @@
 import { EnvironmentProviders, Provider, makeEnvironmentProviders } from '@angular/core';
 
 import { MockAccountApi } from '../mock/mock-account.api';
+import { MockAdminUserApi } from '../mock/mock-admin-user.api';
 import { MockBadgeApi } from '../mock/mock-badge.api';
 import { MockAdminApi } from '../mock/mock-admin.api';
 import { MockAuthApi } from '../mock/mock-auth.api';
@@ -18,6 +19,7 @@ import { MockSessionApi } from '../mock/mock-session.api';
 import { MockWordApi } from '../mock/mock-word.api';
 import { AccountApi } from './account.api';
 import { AdminApi } from './admin.api';
+import { AdminUserApi } from './admin-user.api';
 import { AuthApi } from './auth.api';
 import { BadgeApi } from './badge.api';
 import { DeckApi } from './deck.api';
@@ -26,6 +28,7 @@ import { LibraryApi } from './library.api';
 import { ListeningApi } from './listening.api';
 import { HttpAccountApi } from './http/http-account.api';
 import { HttpAdminApi } from './http/http-admin.api';
+import { HttpAdminUserApi } from './http/http-admin-user.api';
 import { HttpAuthApi } from './http/http-auth.api';
 import { HttpBadgeApi } from './http/http-badge.api';
 import { HttpDeckApi } from './http/http-deck.api';
@@ -72,6 +75,7 @@ export function provideApi(useMock: boolean): EnvironmentProviders {
         { provide: PassageApi, useClass: MockPassageApi }, // [THÊM] bài đọc hiểu
         { provide: BadgeApi, useClass: MockBadgeApi }, // [THÊM] huy hiệu
         { provide: ListeningApi, useClass: MockListeningApi }, // [THÊM] luyện nghe
+        { provide: AdminUserApi, useClass: MockAdminUserApi }, // [THÊM] quản lý người dùng
       ]
     : [
         { provide: AuthApi, useClass: HttpAuthApi },
@@ -90,6 +94,7 @@ export function provideApi(useMock: boolean): EnvironmentProviders {
         { provide: PassageApi, useClass: HttpPassageApi }, // [THÊM] bài đọc hiểu
         { provide: BadgeApi, useClass: HttpBadgeApi }, // [THÊM] huy hiệu
         { provide: ListeningApi, useClass: HttpListeningApi }, // [THÊM] luyện nghe
+        { provide: AdminUserApi, useClass: HttpAdminUserApi }, // [THÊM] quản lý người dùng
       ];
   return makeEnvironmentProviders(providers);
 }

@@ -13,7 +13,8 @@ export type IconName =
   | 'moon' // [THÊM] nút đổi sang giao diện tối
   | 'chat' | 'send' | 'inbox' // [THÊM] chat tư vấn
   | 'sidebar' // [THÊM] nút đóng / mở sidebar
-  | 'headphones' | 'play' | 'pause' | 'replay'; // [THÊM] luyện nghe
+  | 'headphones' | 'play' | 'pause' | 'replay' // [THÊM] luyện nghe
+  | 'mail' | 'google' | 'unlock'; // [THÊM] quản lý người dùng
 
 /**
  * Icon nét mảnh (stroke) vẽ bằng SVG, dùng chung cả app.

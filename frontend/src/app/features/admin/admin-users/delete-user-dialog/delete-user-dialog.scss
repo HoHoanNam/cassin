@@ -1,0 +1,14 @@
+/* [THÊM] */
+.losses {
+  margin: 10px 0;
+  padding: 12px 14px 12px 32px;
+  border-radius: 10px;
+  background: var(--danger-wash);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.7;
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
