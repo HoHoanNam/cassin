@@ -115,6 +115,7 @@ class SessionIT {
         .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));  // không đụng cookie của laptop
 
     refresh(phone).andExpect(status().isUnauthorized());
+    sessions(phone).andExpect(status().isUnauthorized()); // [THÊM] access token của điện thoại hết dùng ngay
     refresh(laptop).andExpect(status().isOk());
     sessions(laptop).andExpect(jsonPath("$", hasSize(1)));
   }
@@ -164,6 +165,8 @@ class SessionIT {
 
     refresh(phone).andExpect(status().isUnauthorized());
     refresh(tablet).andExpect(status().isUnauthorized());
+    sessions(tablet).andExpect(status().isUnauthorized()); // [THÊM]
+    sessions(phone).andExpect(status().isUnauthorized());  // [THÊM]
     sessions(laptop)
         .andExpect(jsonPath("$", hasSize(1)))
         .andExpect(jsonPath("$[0].current").value(true));
@@ -197,8 +200,14 @@ class SessionIT {
                 """.formatted(ApiClient.PASSWORD)))
         .andExpect(status().isNoContent())
         .andReturn();
-    ApiSession laptopNew = new ApiSession(email, laptop.accessToken(),
-        changed.getResponse().getCookie(RefreshCookie.NAME).getValue());
+    // [SỬA] Đổi mật khẩu mở phiên MỚI: access token cũ thuộc phiên đã thu hồi nên bị 401 ngay;
+    // frontend gặp 401 thì tự refresh bằng cookie mới (đúng như dưới đây) rồi gửi lại request.
+    sessions(laptop).andExpect(status().isUnauthorized());
+    ApiSession laptopNew = ApiSession.from(email, mvc.perform(post("/api/auth/refresh")
+            .header(HttpHeaders.USER_AGENT, CHROME_WINDOWS)
+            .cookie(changed.getResponse().getCookie(RefreshCookie.NAME)))
+        .andExpect(status().isOk())
+        .andReturn());
 
     refresh(phoneAgain).andExpect(status().isUnauthorized());
     sessions(laptopNew)

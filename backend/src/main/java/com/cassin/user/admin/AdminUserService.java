@@ -16,8 +16,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cassin.auth.AccountStateCache;
 import com.cassin.auth.RefreshTokenRepository;
@@ -215,25 +213,8 @@ public class AdminUserService {
           "Không thể thực hiện thao tác này trên chính tài khoản của bạn");
     }
     User target = find(userId);
-    evictAfterCommit(userId);
+    accountStates.evictAfterCommit(userId);
     return target;
-  }
-
-  /**
-   * Xóa trạng thái đã nhớ SAU KHI transaction commit: nếu xóa ngay, một request của người đó chen vào
-   * giữa lúc này và lúc commit sẽ nạp lại trạng thái CŨ và nhớ thêm 30 giây.
-   */
-  private void evictAfterCommit(Long userId) {
-    if (TransactionSynchronizationManager.isSynchronizationActive()) {
-      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-        @Override
-        public void afterCommit() {
-          accountStates.evict(userId);
-        }
-      });
-    } else {
-      accountStates.evict(userId);
-    }
   }
 
   private void log(User admin, User target, AdminUserActionType type, String detail, Instant now) {

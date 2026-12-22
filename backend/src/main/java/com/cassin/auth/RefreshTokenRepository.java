@@ -81,4 +81,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
   @Query("select t.user.id, count(distinct t.familyId) from RefreshToken t "
       + "where t.user.id in :userIds and t.revokedAt is null and t.expiresAt > :now group by t.user.id")
   List<Object[]> countActiveSessions(@Param("userIds") java.util.Collection<Long> userIds, @Param("now") Instant now);
+
+  /**
+   * [THÊM] Các thiết bị (họ token) chưa bị đăng xuất: còn ít nhất một token chưa thu hồi.
+   * Không xét hạn 30 ngày của refresh token: access token tự hết hạn sau 15 phút, chỉ cần biết phiên có bị THU HỒI không.
+   */
+  @Query("select distinct t.familyId from RefreshToken t where t.user.id = :userId and t.revokedAt is null")
+  List<UUID> findActiveFamilies(@Param("userId") Long userId);
 }

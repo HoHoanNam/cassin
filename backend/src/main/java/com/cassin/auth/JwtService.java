@@ -5,6 +5,7 @@ import java.time.Instant;
 // [SỬA] Trước đây import java.sql.Date: đó là kiểu NGÀY của JDBC (không có giờ phút).
 // JJWT cần java.util.Date (một thời điểm chính xác tới mili giây).
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -40,8 +41,21 @@ public class JwtService {
 
   /** Tạo token sau khi đăng nhập thành công. */
   public String generate(User user) {
+    return generate(user, null);
+  }
+
+  /**
+   * [THÊM] sessionId = familyId của refresh token đi kèm (một thiết bị). Ghi vào claim "sid" để
+   * JwtAuthenticationFilter biết access token này thuộc phiên nào: phiên bị thu hồi (đăng xuất thiết bị,
+   * admin "đăng xuất mọi thiết bị", đổi mật khẩu) thì token bị từ chối NGAY, không đợi 15 phút hết hạn.
+   */
+  public String generate(User user, UUID sessionId) {
     Instant now = Instant.now();
-    return Jwts.builder()
+    var builder = Jwts.builder();
+    if (sessionId != null) {
+      builder.claim("sid", sessionId.toString());
+    }
+    return builder
         .subject(user.getId().toString())          // "sub": token này của user nào
         .claim("email", user.getEmail())
         .claim("role", user.getRole().name())      // lưu dạng chữ "USER" / "ADMIN"
@@ -67,6 +81,12 @@ public class JwtService {
         claims.get("email", String.class),
         // [SỬA] Trước đây import nhầm javax.management.relation.Role (một class của Java JMX,
         // không liên quan) → không có valueOf(String) → lỗi compile. Phải là com.cassin.user.Role.
-        Role.valueOf(claims.get("role", String.class)));
+        Role.valueOf(claims.get("role", String.class)),
+        sessionId(claims.get("sid", String.class)));
+  }
+
+  /** [THÊM] Token cũ chưa có "sid" → null (filter bỏ qua bước kiểm phiên, token tự hết hạn sau 15 phút). */
+  private static UUID sessionId(String sid) {
+    return sid == null ? null : UUID.fromString(sid);
   }
 }
