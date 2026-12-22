@@ -9,6 +9,7 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.stereotype.Component;
 
+import com.cassin.auth.AccountStateCache;
 import com.cassin.auth.AuthUser;
 import com.cassin.auth.JwtService;
 import com.cassin.chat.ChatNotifier;
@@ -36,6 +37,8 @@ public class StompAuthInterceptor implements ChannelInterceptor {
   private static final String BEARER = "Bearer ";
 
   private final JwtService jwtService;
+  // [THÊM] Tài khoản bị khóa / xóa: không cho kết nối, không cho gửi tiếp trên kết nối đang mở
+  private final AccountStateCache accountStates;
 
   @Override
   public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -54,6 +57,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
     if (!(accessor.getUser() instanceof StompPrincipal principal)) {
       throw new MessageDeliveryException("Chưa đăng nhập");
     }
+    requireActive(principal.user().id()); // [THÊM]
     if (command == StompCommand.SUBSCRIBE) {
       checkSubscription(accessor.getDestination(), principal.user());
     }
@@ -65,10 +69,19 @@ public class StompAuthInterceptor implements ChannelInterceptor {
       throw new MessageDeliveryException("Thiếu access token");
     }
     try {
-      return jwtService.parse(header.substring(BEARER.length()).trim());
+      AuthUser user = jwtService.parse(header.substring(BEARER.length()).trim());
+      requireActive(user.id()); // [THÊM]
+      return user;
     } catch (JwtException | IllegalArgumentException e) {
       // Hết hạn / sai chữ ký: client lấy token mới (refresh) rồi kết nối lại.
       throw new MessageDeliveryException("Access token không hợp lệ hoặc đã hết hạn");
+    }
+  }
+
+  /** [THÊM] WebSocket sống lâu hơn access token: kiểm lại trạng thái tài khoản ở mỗi khung tin. */
+  private void requireActive(Long userId) {
+    if (accountStates.get(userId).filter(s -> !s.locked()).isEmpty()) {
+      throw new MessageDeliveryException("Tài khoản đã bị khóa hoặc không còn tồn tại");
     }
   }
 

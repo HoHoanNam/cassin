@@ -89,6 +89,22 @@ public class User {
   @OneToMany(mappedBy = "user")
   private List<RefreshToken> refreshTokens = new ArrayList<>();
 
+  // [THÊM] Khóa tài khoản (V22). lockedAt khác null = đang bị khóa: không đăng nhập, không làm mới phiên được.
+  @Column(name = "locked_at")
+  private Instant lockedAt;
+
+  @Column(name = "locked_reason", length = 300)
+  private String lockedReason;
+
+  // Admin đã khóa. LAZY: danh sách không cần, chỉ trang chi tiết đọc tới.
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "locked_by")
+  private User lockedBy;
+
+  // [THÊM] Lần mở phiên đăng nhập gần nhất (RefreshTokenService.startSession).
+  @Column(name = "last_login_at")
+  private Instant lastLoginAt;
+
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt = Instant.now();
 
@@ -180,6 +196,47 @@ public class User {
 
   public void promoteToAdmin() {
     this.role = Role.ADMIN;
+  }
+
+  // ===== [THÊM] Quản lý người dùng (admin) =====
+
+  /** Trạng thái để hiển thị / lọc: khóa được ưu tiên hơn "chưa xác minh". */
+  public UserStatus status() {
+    if (lockedAt != null) {
+      return UserStatus.LOCKED;
+    }
+    return emailVerified ? UserStatus.ACTIVE : UserStatus.UNVERIFIED;
+  }
+
+  public boolean isLocked() {
+    return lockedAt != null;
+  }
+
+  /** Khóa tài khoản. Khóa lại người đang bị khóa = cập nhật lý do. */
+  public void lock(String reason, User admin, Instant now) {
+    this.lockedReason = requireText(reason, "Lý do khóa");
+    this.lockedAt = now;
+    this.lockedBy = admin;
+    this.updatedAt = now;
+  }
+
+  public void unlock(Instant now) {
+    this.lockedAt = null;
+    this.lockedReason = null;
+    this.lockedBy = null;
+    this.updatedAt = now;
+  }
+
+  public void changeRole(Role role) {
+    if (role == null) {
+      throw new IllegalArgumentException("Vai trò không được để trống");
+    }
+    this.role = role;
+    this.updatedAt = Instant.now();
+  }
+
+  public void recordLogin(Instant now) {
+    this.lastLoginAt = now;
   }
 
   public void updateProfile(String displayName, String bio) {

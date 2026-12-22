@@ -68,7 +68,11 @@ public class RefreshTokenService {
    */
   @Transactional
   public String startSession(User user, String userAgent) {
+    // [THÊM] Mọi đường đăng nhập (mật khẩu, Google, xác minh email, đổi mật khẩu) đều đi qua đây
+    // → chặn tài khoản bị khóa ở MỘT chỗ. Bên gọi đã kiểm mật khẩu xong, nên lỗi này không giúp dò mật khẩu.
+    requireNotLocked(user);
     Instant now = clock.instant();
+    user.recordLogin(now); // user đang được quản lý trong transaction của bên gọi → tự lưu khi commit
     return issue(user, UUID.randomUUID(), now, userAgent, now);
   }
 
@@ -129,6 +133,11 @@ public class RefreshTokenService {
     }
     if (current.isExpired(now)) {
       throw unauthorized("REFRESH_EXPIRED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+    }
+    // [THÊM] Bị khóa giữa chừng: thu hồi phiên này (noRollbackFor giữ lại lệnh thu hồi) rồi báo lý do
+    if (current.getUser().isLocked()) {
+      repository.revokeFamily(current.getFamilyId(), now);
+      requireNotLocked(current.getUser());
     }
     // Compare-and-set: chỉ một trong hai request chạy song song thu hồi được token này.
     if (repository.revokeIfActive(current.getId(), now) == 0) {
@@ -209,6 +218,14 @@ public class RefreshTokenService {
   @Transactional
   public int deleteExpired() {
     return repository.deleteExpired(clock.instant());
+  }
+
+  /** [THÊM] 403 ACCOUNT_LOCKED kèm lý do admin đã ghi, để màn đăng nhập hiện cho người dùng. */
+  static void requireNotLocked(User user) {
+    if (user.isLocked()) {
+      throw new BusinessException(HttpStatus.FORBIDDEN, "ACCOUNT_LOCKED",
+          "Tài khoản đã bị khóa. Lý do: " + user.getLockedReason());
+    }
   }
 
   // [THÊM] helper tạo lỗi cho rotate

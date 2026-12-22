@@ -34,6 +34,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   private static final String BEARER_PREFIX = "Bearer ";
 
   private final JwtService jwtService;
+  // [THÊM] Trạng thái hiện tại của tài khoản: bị khóa / xóa → bỏ qua token; vai trò lấy từ DB
+  private final AccountStateCache accountStates;
 
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -45,7 +47,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     if (header != null && header.startsWith(BEARER_PREFIX)) {
       String token = header.substring(BEARER_PREFIX.length());   // bỏ chữ "Bearer "
       try {
-        AuthUser user = jwtService.parse(token);
+        AuthUser fromToken = jwtService.parse(token);
+
+        // [THÊM] Token hợp lệ chưa đủ: tài khoản phải còn và không bị khóa. Vai trò lấy theo DB
+        // (admin vừa hạ quyền thì có hiệu lực ngay, không đợi token 15 phút hết hạn).
+        var state = accountStates.get(fromToken.id()).filter(s -> !s.locked());
+        if (state.isEmpty()) {
+          SecurityContextHolder.clearContext();
+          chain.doFilter(request, response);
+          return;
+        }
+        AuthUser user = new AuthUser(fromToken.id(), fromToken.email(), state.get().role());
 
         // Spring Security quy ước vai trò có tiền tố "ROLE_".
         // Nhờ vậy luật hasRole("ADMIN") trong SecurityConfig khớp với "ROLE_ADMIN" ở đây.
